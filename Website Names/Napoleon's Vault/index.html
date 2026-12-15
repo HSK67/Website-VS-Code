@@ -1,0 +1,3667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101112">
+  <meta name="description" content="Step inside Napoleon's Vault: a visual biography of Napoleon Bonaparte.">
+  <title>Napoleon's Vault — Enter the archive</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f0eee8;
+      --muted: #9c9b96;
+      --gold: #d3a85e;
+      --gold-bright: #f0cb83;
+      --night: #101112;
+      --panel: #181a1b;
+      --line: rgba(240, 238, 232, .15);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--night); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(81, 77, 65, .16), transparent 55%),
+        var(--night);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    button { font: inherit; }
+
+    .page {
+      min-height: 100svh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .landing {
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 27px clamp(22px, 5vw, 76px) 25px;
+      isolation: isolate;
+      transition: opacity .65s ease, transform .8s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .topbar, .footbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .wordmark { display: flex; align-items: center; gap: 11px; }
+    .wordmark-crown { display: block; width: 18px; height: 15px; flex: none; }
+    .top-note, .footbar { color: var(--muted); }
+    .footbar { font-size: 9px; }
+
+    .hero {
+      width: min(100%, 1140px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, .75fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 82px);
+      padding: 52px 0;
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow, .slide-kicker {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 20px 0 17px -5px;
+      font-family: var(--sans);
+      font-size: clamp(58px, 10.1vw, 142px);
+      font-weight: 800;
+      line-height: .78;
+      letter-spacing: -.085em;
+      text-transform: uppercase;
+    }
+
+    h1 span { display: block; }
+    h1 span:last-child { color: var(--gold-bright); }
+
+    .hero-description {
+      max-width: 390px;
+      margin: 27px 0 0;
+      color: #b7b5af;
+      font-family: var(--serif);
+      font-size: clamp(16px, 1.7vw, 20px);
+      line-height: 1.55;
+    }
+
+    .vault-stage {
+      width: min(100%, 450px);
+      justify-self: center;
+      position: relative;
+      perspective: 1100px;
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, .55));
+    }
+
+    .vault-halo {
+      position: absolute;
+      inset: 10% 3%;
+      border-radius: 50%;
+      background: rgba(211, 168, 94, .08);
+      filter: blur(40px);
+      opacity: 0;
+      transition: opacity .5s ease;
+      pointer-events: none;
+    }
+
+    .vault-button {
+      display: block;
+      width: 100%;
+      position: relative;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .vault-button:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 9px;
+      border-radius: 50%;
+    }
+
+    .vault-svg { display: block; width: 100%; overflow: visible; }
+    .vault-door {
+      transform-origin: 27% 50%;
+      transition: transform 1.25s cubic-bezier(.2, .7, .2, 1), filter .45s ease;
+    }
+
+    .vault-button:hover .vault-door,
+    .vault-button:focus-visible .vault-door {
+      filter: drop-shadow(0 0 10px rgba(240, 203, 131, .55));
+    }
+
+    .vault-button:hover ~ .vault-halo,
+    .vault-button:focus-visible ~ .vault-halo { opacity: 1; }
+
+    .vault-instruction {
+      margin: 20px 0 0;
+      text-align: center;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-size: 10px;
+      font-weight: 700;
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    .vault-instruction span { display: inline-block; margin-left: 8px; }
+
+    @keyframes breathe {
+      0%, 100% { opacity: .65; }
+      50% { opacity: 1; }
+    }
+
+    .landing.is-opening {
+      opacity: 0;
+      transform: scale(1.035);
+      pointer-events: none;
+    }
+
+    .landing.is-opening .vault-door { transform: rotateY(-105deg); }
+
+    .archive {
+      height: 100svh;
+      min-height: 0;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      padding: 26px clamp(22px, 5vw, 76px) 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 80% 47%, rgba(124, 92, 48, .13), transparent 40%),
+        linear-gradient(135deg, #171819, #101112 70%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(3%);
+      transition: opacity .7s ease, transform .7s ease, visibility .7s;
+    }
+
+    .archive.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .archive-header, .archive-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .archive-title {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .exit-button, .nav-button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .exit-button {
+      padding: 10px 13px;
+      color: #c6c3bb;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .exit-button:hover, .nav-button:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .slide-wrap {
+      width: min(100%, 1050px);
+      min-height: 0;
+      margin: auto;
+      padding: clamp(12px, 2vh, 28px) 0;
+      display: grid;
+      align-items: center;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .slide-wrap[hidden], .archive-footer[hidden] { display: none; }
+
+    .slide {
+      min-height: min(46vh, 420px);
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, .72fr);
+      align-items: center;
+      gap: clamp(22px, 5vw, 72px);
+      animation: arrive .45s ease both;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide h2 {
+      margin: 12px 0 15px;
+      max-width: 620px;
+      font-family: var(--serif);
+      font-size: clamp(34px, 5.2vw, 66px);
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+
+    .slide-copy {
+      max-width: 590px;
+      color: #c0beb8;
+      font-family: var(--serif);
+      font-size: clamp(15px, 1.35vw, 17px);
+      line-height: 1.6;
+    }
+
+    .slide-copy p { margin: 0 0 11px; }
+    .slide-copy strong { color: var(--ink); font-weight: 400; }
+
+    .stat-card {
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      border: 1px solid rgba(211, 168, 94, .3);
+      background: linear-gradient(145deg, rgba(211, 168, 94, .09), rgba(255,255,255,.015) 55%);
+    }
+
+    .stat-card .big-number {
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: clamp(56px, 8vw, 96px);
+      line-height: .9;
+      letter-spacing: -.08em;
+    }
+
+    .stat-card p {
+      max-width: 240px;
+      margin: 0;
+      color: #d0cec7;
+      font-size: 11px;
+      letter-spacing: .12em;
+      line-height: 1.7;
+      text-transform: uppercase;
+    }
+
+    .seal {
+      width: 220px;
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(211, 168, 94, .38);
+      border-radius: 50%;
+      background: #222423;
+    }
+
+    .seal img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 21%;
+    }
+
+    .seal::before, .seal::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(211, 168, 94, .22);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .seal::after { inset: 5px; border-style: dashed; opacity: .45; }
+
+    .portrait-card {
+      justify-self: center;
+      margin: 0;
+      text-align: center;
+    }
+
+    .portrait-credit {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .quote-card {
+      max-width: 340px;
+      padding: 24px 0 24px 24px;
+      border-left: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: clamp(23px, 3.2vw, 35px);
+      line-height: 1.25;
+    }
+
+    .quote-card small {
+      display: block;
+      margin-top: 21px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .treasure-card { width: 100%; }
+
+    .treasure-button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: linear-gradient(145deg, rgba(211, 168, 94, .1), rgba(255,255,255,.015) 62%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .treasure-button:hover, .treasure-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: linear-gradient(145deg, rgba(211, 168, 94, .2), rgba(255,255,255,.025) 65%);
+      box-shadow: 0 0 30px rgba(211, 168, 94, .18);
+      outline: none;
+    }
+
+    .treasure-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .treasure-art { display: block; width: 100%; overflow: visible; transition: filter .25s ease; }
+    .treasure-button:hover .treasure-art,
+    .treasure-button:focus-visible .treasure-art { filter: drop-shadow(0 0 8px rgba(240, 203, 131, .45)); }
+    .treasure-left, .treasure-right { transform-box: fill-box; transform-origin: center; transition: transform .7s cubic-bezier(.2, .7, .2, 1), opacity .55s ease; }
+    .treasure-button.is-splitting .treasure-left { transform: translateX(-145px) rotate(-9deg); opacity: .15; }
+    .treasure-button.is-splitting .treasure-right { transform: translateX(145px) rotate(9deg); opacity: .15; }
+
+    .treasure-prompt, .globe-prompt {
+      display: block;
+      padding: 9px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .treasure-button:disabled { cursor: default; }
+
+    .globe-card { width: 100%; }
+
+    .globe-button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .14), rgba(255,255,255,.015) 68%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .globe-button:hover, .globe-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 70%);
+      box-shadow: 0 0 32px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .globe-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .globe-art { display: block; width: 100%; overflow: visible; transition: filter .25s ease; }
+    .globe-button:hover .globe-art,
+    .globe-button:focus-visible .globe-art { filter: drop-shadow(0 0 10px rgba(240, 203, 131, .6)); }
+    .globe-button.is-opening .globe-art { animation: globe-grow-spin .9s cubic-bezier(.2, .7, .2, 1) forwards; }
+    .globe-button:disabled { cursor: default; }
+
+    .cannon-card { width: 100%; max-width: 340px; justify-self: center; }
+
+    .cannon-button {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 10px 8px 6px;
+      overflow: visible;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .14), rgba(255,255,255,.015) 68%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .cannon-button:hover, .cannon-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 70%);
+      box-shadow: 0 0 32px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .cannon-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .cannon-art { display: block; width: 100%; overflow: visible; transition: filter .25s ease, transform .2s ease; }
+    .cannon-button:hover .cannon-art,
+    .cannon-button:focus-visible .cannon-art { filter: drop-shadow(0 0 10px rgba(240, 203, 131, .6)); }
+    .cannon-prompt {
+      display: block;
+      padding: 9px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .cannon-button.is-igniting .cannon-art {
+      animation: cannon-recoil .38s cubic-bezier(.2, .8, .25, 1) .38s both;
+    }
+
+    .cannon-fuse-spark, .cannon-muzzle-flash, .cannon-smoke {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cannon-fuse-spark {
+      top: 31%;
+      left: 39%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff3bd;
+      box-shadow: 0 0 8px 4px rgba(255, 184, 70, .9);
+    }
+
+    .cannon-muzzle-flash {
+      top: 30%;
+      left: 78%;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8cc 0 10%, #ffc55c 24%, rgba(255, 126, 28, .55) 48%, transparent 72%);
+      filter: blur(1px);
+    }
+
+    .cannon-smoke {
+      top: 28%;
+      left: 76%;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(222, 220, 207, .62), rgba(157, 157, 151, .35) 45%, transparent 72%);
+      filter: blur(5px);
+    }
+
+    .cannon-button.is-igniting .cannon-fuse-spark { animation: fuse-spark .32s ease-out both; }
+    .cannon-button.is-igniting .cannon-muzzle-flash { animation: cannon-flash .42s ease-out .34s both; }
+    .cannon-button.is-igniting .cannon-smoke { animation: cannon-smoke .85s ease-out .38s both; }
+
+    .battle-slide--cannon { gap: clamp(12px, 3vw, 36px); }
+    .battle-slide--cannon h2 { margin: 6px 0 9px; font-size: clamp(30px, 4vw, 48px); }
+    .battle-slide--cannon .battle-copy { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.5; }
+
+    .balance-card { width: 100%; max-width: 340px; justify-self: center; }
+
+    .balance-scale-button {
+      display: block;
+      width: 100%;
+      padding: 10px 8px 6px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .14), rgba(255,255,255,.015) 68%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .balance-scale-button:hover, .balance-scale-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 70%);
+      box-shadow: 0 0 32px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .balance-scale-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .balance-scale-art { display: block; width: 100%; transition: filter .35s ease; }
+    .balance-scale-button:hover .balance-scale-art,
+    .balance-scale-button:focus-visible .balance-scale-art { filter: drop-shadow(0 0 10px rgba(240, 203, 131, .6)); }
+    .balance-beam {
+      transform-box: view-box;
+      transform-origin: 50% 34%;
+      transition: transform .8s cubic-bezier(.18, .72, .24, 1);
+    }
+    .balance-scale-button.is-weighing .balance-beam { transform: rotate(13deg); }
+    .scale-heavy-load { transform-box: fill-box; transform-origin: center; }
+    .balance-scale-button.is-weighing .scale-heavy-load { animation: scale-weight-drop .45s ease-out both; }
+    .scale-prompt {
+      display: block;
+      padding: 9px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .balance-scale-button:disabled { cursor: default; }
+
+    .campaign-slide--scale { gap: clamp(12px, 3vw, 36px); }
+    .campaign-slide--scale h2 { margin: 6px 0 9px; font-size: clamp(30px, 4vw, 48px); }
+    .campaign-slide--scale .campaign-copy { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.5; }
+
+    .cannon-shot-overlay {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cannon-shot-overlay[hidden] { display: none; }
+
+    .cannonball-flight {
+      position: absolute;
+      top: var(--cannon-origin-y);
+      left: var(--cannon-origin-x);
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(220, 211, 190, .48);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 26%, #827f77 0 9%, #3b3a38 32%, #111214 74%);
+      box-shadow: -11px 0 16px 3px rgba(255, 163, 62, .48), 0 0 8px rgba(255, 226, 161, .6);
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    .cannon-shot-overlay.is-firing .cannonball-flight {
+      animation: cannonball-flight .9s cubic-bezier(.18, .72, .24, 1) .2s forwards;
+    }
+
+    @keyframes fuse-spark {
+      0% { opacity: 0; transform: scale(.2); }
+      30% { opacity: 1; transform: scale(1.7); }
+      100% { opacity: 0; transform: scale(.4); }
+    }
+
+    @keyframes cannon-flash {
+      0% { opacity: 0; transform: scale(.15); }
+      24% { opacity: 1; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(2.4); }
+    }
+
+    @keyframes cannon-smoke {
+      0% { opacity: 0; transform: translateX(0) scale(.3); }
+      32% { opacity: .8; }
+      100% { opacity: 0; transform: translateX(30px) scale(1.8); }
+    }
+
+    @keyframes cannon-recoil {
+      0%, 100% { transform: translateX(0); }
+      35% { transform: translateX(-8px); }
+    }
+
+    @keyframes cannonball-flight {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
+      10% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      53% {
+        opacity: 1;
+        transform: translate(calc(100vw - var(--cannon-origin-x)), calc(50vh - var(--cannon-origin-y))) scale(2.5);
+      }
+      76% {
+        opacity: 1;
+        transform: translate(calc(100vw - var(--cannon-origin-x)), calc(50vh - var(--cannon-origin-y))) scale(150);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(100vw - var(--cannon-origin-x)), calc(50vh - var(--cannon-origin-y))) scale(150);
+      }
+    }
+
+    @keyframes scale-weight-drop {
+      0% { opacity: .35; transform: translateY(-10px); }
+      35% { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .poster-card { width: 100%; max-width: 340px; justify-self: center; }
+
+    .poster-button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .14), rgba(255,255,255,.015) 68%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .poster-button:hover, .poster-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 70%);
+      box-shadow: 0 0 32px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .poster-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .poster-sheet {
+      position: relative;
+      min-height: 225px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 17px;
+      border: 1px solid #b99a67;
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(255,255,255,.42), transparent 52%),
+        repeating-linear-gradient(0deg, rgba(86, 59, 34, .035) 0 1px, transparent 1px 5px),
+        linear-gradient(145deg, #eadfc5, #c9ad7c);
+      box-shadow: inset 0 0 24px rgba(92, 63, 35, .18), 0 10px 24px rgba(0,0,0,.24);
+      color: #38291d;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .poster-button:hover .poster-sheet,
+    .poster-button:focus-visible .poster-sheet { transform: translateY(-2px); }
+    .poster-pin { position: absolute; top: -15px; left: calc(50% - 14px); width: 28px; height: 34px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
+    .poster-kicker { color: #72462c; font-size: 9px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    .poster-seal { margin-top: 12px; color: #914c38; font-size: 26px; line-height: 1; }
+    .poster-reveal {
+      max-width: 270px;
+      margin: 8px 0;
+      color: #3b291e;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      line-height: 1.05;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(12px) scale(.96);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+
+    .poster-button.is-revealing .poster-reveal { opacity: 1; transform: translateY(0) scale(1); }
+    .poster-rule { width: 66px; height: 2px; margin: 8px 0; background: #9c573a; }
+    .poster-caption { margin: 0; color: #755238; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+    .poster-prompt {
+      display: block;
+      padding: 9px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .poster-button:disabled { cursor: default; }
+    .reform-slide--poster { gap: clamp(12px, 3vw, 36px); }
+    .reform-slide--poster h2 { margin: 6px 0 9px; font-size: clamp(30px, 4vw, 48px); }
+    .reform-slide--poster .reform-copy { font-size: clamp(14px, 1.15vw, 16px); line-height: 1.5; }
+
+    .propaganda-slide--cross { gap: clamp(16px, 4vw, 52px); }
+    .propaganda-slide--cross h2 { font-size: clamp(30px, 4vw, 48px); }
+    .ascension-card { width: 100%; max-width: 360px; justify-self: center; }
+
+    .ascension-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .13), rgba(255,255,255,.012) 72%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .ascension-button:hover, .ascension-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 72%);
+      box-shadow: 0 0 34px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .ascension-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .ascension-art { display: block; width: 100%; overflow: visible; }
+    .sacred-cross { transition: filter .35s ease; }
+    .ascension-button:hover .sacred-cross, .ascension-button:focus-visible .sacred-cross, .ascension-button.is-ascending .sacred-cross {
+      filter: drop-shadow(0 0 12px rgba(243, 204, 129, .82));
+    }
+
+    .jesus-figure { transform-box: fill-box; transform-origin: center; }
+    .ascension-button.is-ascending .jesus-figure { animation: ascension-flight 1.05s cubic-bezier(.2,.72,.28,1) forwards; }
+    .ascension-prompt {
+      display: block;
+      padding: 6px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .ascension-button:disabled { cursor: default; }
+
+    @keyframes ascension-flight {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      55% { opacity: 1; transform: translateY(-55px) scale(1.04); }
+      100% { opacity: 0; transform: translateY(-118px) scale(.92); }
+    }
+
+    .religion-slide--bookshelf { gap: clamp(16px, 4vw, 52px); }
+    .religion-slide--bookshelf h2 { font-size: clamp(30px, 4vw, 48px); }
+    .bookshelf-card { width: 100%; max-width: 360px; justify-self: center; }
+
+    .bookshelf-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .13), rgba(255,255,255,.012) 72%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .bookshelf-button:hover, .bookshelf-button:focus-visible {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 72%);
+      box-shadow: 0 0 34px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .bookshelf-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .bookshelf-art { display: block; width: 100%; overflow: visible; }
+    .bookshelf-frame { transition: filter .35s ease; }
+    .bookshelf-button:hover .bookshelf-frame, .bookshelf-button:focus-visible .bookshelf-frame, .bookshelf-button.is-spilling .bookshelf-frame {
+      filter: drop-shadow(0 0 12px rgba(243, 204, 129, .75));
+    }
+
+    .falling-book { transform-box: fill-box; transform-origin: center; }
+    .bookshelf-button.is-spilling .falling-book {
+      animation: book-tumble .95s cubic-bezier(.2,.72,.28,1) var(--book-delay) forwards;
+    }
+
+    @keyframes book-tumble {
+      to { opacity: 0; transform: translate(var(--fall-x), 180px) rotate(var(--fall-angle)); }
+    }
+
+    .bookshelf-prompt {
+      display: block;
+      padding: 6px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .bookshelf-button:disabled { cursor: default; }
+
+    .historiography-slide { grid-template-columns: minmax(0, 1fr) minmax(220px, .58fr); gap: clamp(20px, 4vw, 54px); }
+    .historian-portrait {
+      width: 100%;
+      max-width: 360px;
+      justify-self: center;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid rgba(211, 168, 94, .28);
+      background: linear-gradient(145deg, rgba(211, 168, 94, .09), rgba(255,255,255,.015));
+    }
+
+    .historian-portrait img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: center 35%;
+      filter: saturate(.78) contrast(1.02);
+    }
+
+    .historian-portrait figcaption {
+      margin-top: 8px;
+      color: #a9a69f;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .historian-portrait a, .historiography-copy a {
+      color: var(--gold-bright);
+      text-decoration: underline;
+      text-decoration-color: rgba(243, 204, 129, .45);
+      text-underline-offset: 2px;
+    }
+
+    .historiography-source {
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .historiography-source-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .historiography-source-note { color: #a9a69f; font-size: .88em; }
+
+    @keyframes globe-grow-spin {
+      0% { transform: rotate(0) scale(.8); opacity: 1; }
+      72% { transform: rotate(540deg) scale(2.7); opacity: 1; }
+      100% { transform: rotate(720deg) scale(4.2); opacity: 0; }
+    }
+
+    .battle-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .battle-highlight {
+      padding: 11px;
+      border: 1px solid rgba(211, 168, 94, .22);
+      background: rgba(211, 168, 94, .045);
+    }
+
+    .battle-highlight h3 {
+      margin: 0 0 6px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .battle-highlight p {
+      margin: 0;
+      color: #b7b5af;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .battle-highlight strong { color: var(--gold-bright); font-weight: 600; }
+
+    .economy-panel, .battle-panel, .campaign-panel, .reform-panel, .propaganda-panel, .religion-panel, .historiography-panel, .question-bank-panel, .contact-panel {
+      width: min(100%, 1050px);
+      min-height: 0;
+      align-self: stretch;
+      justify-self: center;
+      margin: 0 auto;
+      padding: 8px 0 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+
+    .economy-panel[hidden], .battle-panel[hidden], .campaign-panel[hidden], .reform-panel[hidden], .propaganda-panel[hidden], .religion-panel[hidden], .historiography-panel[hidden], .question-bank-panel[hidden], .contact-panel[hidden] { display: none; }
+    .economy-panel.is-visible, .battle-panel.is-visible, .campaign-panel.is-visible, .reform-panel.is-visible, .propaganda-panel.is-visible, .religion-panel.is-visible, .historiography-panel.is-visible, .question-bank-panel.is-visible, .contact-panel.is-visible { opacity: 1; transform: translateY(0); }
+
+    .economy-top, .battle-top, .campaign-top, .reform-top, .propaganda-top, .religion-top, .historiography-top, .question-bank-top, .contact-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 10px;
+    }
+
+    .economy-slide-wrap, .battle-slide-wrap, .campaign-slide-wrap, .reform-slide-wrap, .propaganda-slide-wrap, .religion-slide-wrap, .historiography-slide-wrap, .question-bank-slide-wrap, .contact-slide-wrap {
+      min-height: 0;
+      display: grid;
+      align-items: center;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px 0;
+    }
+
+    .economy-slide, .battle-slide, .campaign-slide, .reform-slide, .propaganda-slide, .religion-slide, .historiography-slide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, .48fr);
+      align-items: center;
+      gap: clamp(24px, 6vw, 80px);
+      animation: arrive .35s ease both;
+    }
+
+    .economy-slide h2, .battle-slide h2, .campaign-slide h2, .reform-slide h2, .propaganda-slide h2, .religion-slide h2, .historiography-slide h2 {
+      max-width: 700px;
+      margin: 10px 0 14px;
+      font-family: var(--serif);
+      font-size: clamp(34px, 5vw, 62px);
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+
+    .economy-slide h2:focus, .battle-slide h2:focus, .campaign-slide h2:focus, .reform-slide h2:focus, .propaganda-slide h2:focus, .religion-slide h2:focus, .historiography-slide h2:focus { outline: none; }
+
+    .economy-copy, .battle-copy, .campaign-copy, .reform-copy, .propaganda-copy, .religion-copy, .historiography-copy {
+      max-width: 650px;
+      margin: 0;
+      color: #c0beb8;
+      font-family: var(--serif);
+      font-size: clamp(15px, 1.35vw, 17px);
+      line-height: 1.65;
+    }
+
+    .economy-copy p, .battle-copy p, .campaign-copy p, .reform-copy p, .propaganda-copy p, .religion-copy p, .historiography-copy p { margin: 0 0 12px; }
+    .economy-copy strong, .battle-copy strong, .campaign-copy strong, .reform-copy strong, .propaganda-copy strong, .religion-copy strong, .historiography-copy strong { color: var(--ink); font-weight: 400; }
+
+    .economy-stat {
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid rgba(211, 168, 94, .24);
+      background: linear-gradient(145deg, rgba(211, 168, 94, .075), rgba(255,255,255,.012));
+    }
+
+    .economy-stat-label {
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .economy-stat-value {
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: clamp(44px, 6.8vw, 78px);
+      line-height: .96;
+      letter-spacing: -.055em;
+      overflow-wrap: anywhere;
+    }
+
+    .economy-stat-note {
+      margin: 0;
+      color: #d0cec7;
+      font-size: 11px;
+      letter-spacing: .08em;
+      line-height: 1.65;
+      text-transform: uppercase;
+    }
+
+    .economy-footer, .battle-footer, .campaign-footer, .reform-footer, .propaganda-footer, .religion-footer, .historiography-footer, .question-bank-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-top: 1px solid var(--line);
+      padding: 12px 0 4px;
+    }
+
+    .economy-count, .battle-count, .campaign-count, .reform-count, .propaganda-count, .religion-count, .historiography-count, .question-bank-count {
+      min-width: 70px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .12em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .economy-progress, .battle-progress, .campaign-progress, .reform-progress, .propaganda-progress, .religion-progress, .historiography-progress, .question-bank-progress {
+      height: 1px;
+      flex: 1;
+      max-width: 260px;
+      background: rgba(240, 238, 232, .18);
+      overflow: hidden;
+    }
+
+    .economy-progress-fill, .battle-progress-fill, .campaign-progress-fill, .reform-progress-fill, .propaganda-progress-fill, .religion-progress-fill, .historiography-progress-fill, .question-bank-progress-fill {
+      width: 16.67%;
+      height: 100%;
+      background: var(--gold);
+      transition: width .3s ease;
+    }
+
+    .checklist-card { width: 100%; max-width: 360px; justify-self: center; }
+
+    .checklist-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .13), rgba(255,255,255,.012) 72%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .checklist-button:hover, .checklist-button:focus-visible, .checklist-button.is-checking {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 72%);
+      box-shadow: 0 0 34px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .checklist-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .checklist-button:disabled { cursor: default; }
+    .checklist-art { display: block; width: 100%; overflow: visible; }
+    .checklist-tick {
+      fill: none;
+      stroke: #8fe2a1;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      opacity: 0;
+    }
+
+    .checklist-button.is-checking .checklist-tick {
+      animation: checklist-tick .25s ease var(--tick-delay) forwards;
+    }
+
+    .checklist-button.is-checking .checklist-pen {
+      animation: checklist-pen 1.55s cubic-bezier(.2,.72,.28,1) forwards;
+      transform-box: view-box;
+      transform-origin: 0 0;
+    }
+
+    .checklist-prompt {
+      display: block;
+      padding: 6px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @keyframes checklist-tick {
+      to { opacity: 1; stroke-dashoffset: 0; }
+    }
+
+    @keyframes checklist-pen {
+      0% { transform: translate(120px, -100px) rotate(20deg); }
+      16% { transform: translate(0, 0) rotate(20deg); }
+      32%, 43% { transform: translate(-107px, -8px) rotate(20deg); }
+      58%, 68% { transform: translate(-107px, 45px) rotate(20deg); }
+      83%, 91% { transform: translate(-107px, 98px) rotate(20deg); }
+      100% { transform: translate(65px, 210px) rotate(20deg); }
+    }
+
+    .question-slide { width: min(100%, 820px); margin: 0 auto; animation: arrive .35s ease both; }
+    .question-slide h2 {
+      margin: 10px 0 14px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.6vw, 54px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .question-slide h2:focus { outline: none; }
+    .question-prompt {
+      display: flex;
+      gap: 12px;
+      margin: 0 0 22px;
+      color: #e3e0d8;
+      font-family: var(--serif);
+      font-size: clamp(17px, 1.8vw, 21px);
+      line-height: 1.5;
+    }
+
+    .question-bullet { color: var(--gold-bright); }
+    .question-answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .question-answer {
+      min-height: 60px;
+      padding: 13px 15px;
+      border: 1px solid rgba(240, 238, 232, .17);
+      background: rgba(255,255,255,.025);
+      color: #d3d0c8;
+      text-align: left;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .question-answer:hover:not(:disabled), .question-answer:focus-visible {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .question-answer.is-incorrect {
+      border-color: #d95f59;
+      background: rgba(193, 56, 49, .2);
+      color: #ffd5d1;
+    }
+
+    .question-answer.is-correct {
+      border-color: #67c77c;
+      background: rgba(58, 158, 82, .2);
+      color: #d9ffe1;
+    }
+
+    .question-answer:disabled { cursor: default; }
+    .question-feedback { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+    .question-feedback.is-incorrect { color: #f08a82; }
+    .question-feedback.is-correct { color: #8fe2a1; }
+
+    .contact-panel { grid-template-rows: auto minmax(0, 1fr); }
+    .contact-slide-wrap { width: min(100%, 1050px); margin: auto; }
+    .contact-slide {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      align-items: start;
+      gap: clamp(24px, 5vw, 64px);
+      width: 100%;
+      margin: 0 auto;
+      animation: arrive .35s ease both;
+    }
+
+    .contact-slide h2 {
+      margin: 10px 0 16px;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.8vw, 58px);
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+
+    .contact-slide h2:focus { outline: none; }
+    .contact-copy { max-width: 600px; color: #c0beb8; font-family: var(--serif); font-size: clamp(15px, 1.35vw, 17px); line-height: 1.65; }
+    .contact-copy p { margin: 0 0 14px; }
+    .contact-form { display: grid; gap: 8px; }
+    .contact-form label { margin-top: 5px; color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid rgba(240, 238, 232, .2);
+      border-radius: 0;
+      background: rgba(255,255,255,.035);
+      color: var(--ink);
+      font: 14px/1.5 var(--sans);
+    }
+
+    .contact-form input:focus, .contact-form textarea:focus { border-color: var(--gold-bright); outline: 2px solid rgba(240,203,131,.2); }
+    .contact-form textarea { min-height: 125px; resize: vertical; }
+    .contact-submit {
+      margin-top: 7px;
+      padding: 12px 15px;
+      border: 1px solid var(--gold);
+      background: rgba(211,168,94,.12);
+      color: var(--gold-bright);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .contact-submit:hover, .contact-submit:focus-visible { background: rgba(211,168,94,.23); outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+    .contact-note { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .contact-address { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 2px; }
+
+    .curator-card { width: 100%; max-width: 360px; justify-self: center; }
+    .curator-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid rgba(211, 168, 94, .36);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .13), rgba(255,255,255,.012) 72%);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .curator-button:hover, .curator-button:focus-visible, .curator-button.is-opening-contact {
+      border-color: var(--gold-bright);
+      background: radial-gradient(ellipse at center, rgba(211, 168, 94, .24), rgba(255,255,255,.025) 72%);
+      box-shadow: 0 0 34px rgba(211, 168, 94, .2);
+      outline: none;
+    }
+
+    .curator-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .curator-button:disabled { cursor: default; }
+    .curator-art { display: block; width: 100%; overflow: visible; }
+    .curator-hat { opacity: 0; transform: translateY(-100px); }
+    .curator-magnifier { opacity: 0; transform: translate(-18px, 15px); }
+    .curator-hat, .curator-magnifier { transform-box: fill-box; transform-origin: center; }
+    .curator-button.is-opening-contact .curator-hat { animation: hat-land .72s cubic-bezier(.2,.72,.28,1) .08s forwards; }
+    .curator-button.is-opening-contact .curator-magnifier { animation: magnifier-appear .4s ease .72s forwards; }
+    .curator-prompt {
+      display: block;
+      padding: 6px 5px 3px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @keyframes hat-land {
+      0% { opacity: 0; transform: translateY(-100px); }
+      45% { opacity: 1; transform: translateY(8px); }
+      70% { transform: translateY(-4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes magnifier-appear {
+      to { opacity: 1; transform: translate(0, 0); }
+    }
+
+    .archive-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 15px;
+    }
+
+    .slide-count {
+      min-width: 70px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .12em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 1px;
+      flex: 1;
+      max-width: 260px;
+      background: rgba(240, 238, 232, .18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 20%;
+      height: 100%;
+      background: var(--gold);
+      transition: width .3s ease;
+    }
+
+    .nav-controls { display: flex; gap: 8px; }
+
+    .nav-button {
+      width: 39px;
+      height: 35px;
+      font-size: 17px;
+    }
+
+    .nav-button:disabled { opacity: .3; cursor: default; }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 42px 0 32px;
+        text-align: center;
+      }
+
+      h1 { font-size: clamp(62px, 15vw, 110px); }
+      .hero-description { margin: 23px auto 0; }
+      .vault-stage { width: min(72vw, 330px); }
+      .footbar span:last-child { display: none; }
+      .archive { padding: 15px clamp(16px, 4vw, 25px) 12px; }
+      .slide { grid-template-columns: 1fr; gap: 15px; min-height: 0; }
+      .slide-wrap { padding: 12px 0; align-items: start; }
+      .stat-card { min-height: 145px; }
+      .stat-card .big-number { font-size: 64px; }
+      .seal { width: 150px; }
+      .quote-card { max-width: none; }
+      .treasure-card { max-width: 380px; justify-self: center; }
+      .globe-card { max-width: 380px; justify-self: center; }
+      .economy-slide, .battle-slide, .campaign-slide, .reform-slide, .propaganda-slide, .religion-slide, .historiography-slide { grid-template-columns: 1fr; gap: 14px; }
+      .economy-slide-wrap, .battle-slide-wrap, .campaign-slide-wrap, .reform-slide-wrap, .propaganda-slide-wrap, .religion-slide-wrap, .historiography-slide-wrap, .question-bank-slide-wrap, .contact-slide-wrap { align-items: start; padding: 8px 0; }
+      .economy-stat { min-height: 125px; gap: 12px; padding: 16px; }
+      .economy-stat-value { font-size: clamp(36px, 10vw, 58px); }
+      .economy-top, .battle-top, .campaign-top, .reform-top, .propaganda-top, .religion-top, .historiography-top, .question-bank-top, .contact-top { align-items: flex-start; gap: 10px; }
+      .economy-panel, .battle-panel, .campaign-panel, .reform-panel, .propaganda-panel, .religion-panel, .historiography-panel, .question-bank-panel, .contact-panel { padding-top: 4px; }
+      .battle-highlights { grid-template-columns: 1fr; }
+      .battle-footer, .campaign-footer, .reform-footer, .propaganda-footer, .religion-footer, .historiography-footer, .question-bank-footer { gap: 10px; }
+      .question-answer-grid { grid-template-columns: 1fr; }
+      .contact-slide { grid-template-columns: 1fr; gap: 20px; }
+    }
+
+    @media (max-width: 440px) {
+      .landing { padding-top: 20px; padding-bottom: 18px; }
+      .top-note { display: none; }
+      .hero { padding: 34px 0 23px; }
+      h1 { font-size: 17vw; }
+      .hero-description { font-size: 16px; }
+      .archive { padding: 15px 19px 12px; }
+      .archive-title { font-size: 8px; letter-spacing: .1em; }
+      .exit-button { padding: 9px; font-size: 8px; }
+      .slide h2 { font-size: 38px; }
+      .economy-slide h2, .battle-slide h2, .campaign-slide h2, .reform-slide h2, .propaganda-slide h2, .religion-slide h2, .historiography-slide h2 { font-size: 36px; }
+      .question-slide h2 { font-size: 34px; }
+      .contact-slide h2 { font-size: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .checklist-button.is-checking .checklist-tick { opacity: 1; stroke-dashoffset: 0; animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="landing" id="landing" aria-labelledby="main-title">
+      <header class="topbar">
+        <div class="wordmark"><svg class="wordmark-crown" viewBox="0 0 24 20" aria-hidden="true"><path d="m2 5 5 4 5-7 5 7 5-4-2 10H4L2 5Z" fill="#d3a85e"/><path d="M4 17h16v2H4z" fill="#f0cb83"/></svg> An illustrated archive</div>
+        <div class="top-note">A life that changed the map</div>
+      </header>
+
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">History, under lock &amp; key</div>
+          <h1 id="main-title"><span>Napoleon's</span><span>Vault</span></h1>
+          <p class="hero-description">One island-born soldier. An empire built in a lifetime. Step inside the story of Napoleon Bonaparte.</p>
+        </div>
+
+        <div class="vault-stage">
+          <button class="vault-button" id="open-vault" type="button" aria-label="Open the vault and enter Napoleon's biography">
+            <svg class="vault-svg" viewBox="0 0 420 450" role="img" aria-labelledby="vault-title vault-description">
+              <title id="vault-title">Steel vault door</title>
+              <desc id="vault-description">A heavy round steel vault door with a golden wheel handle.</desc>
+              <defs>
+                <linearGradient id="frame" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#777b7a"/>
+                  <stop offset=".18" stop-color="#343838"/>
+                  <stop offset=".48" stop-color="#1b1e1f"/>
+                  <stop offset=".73" stop-color="#555a59"/>
+                  <stop offset="1" stop-color="#202324"/>
+                </linearGradient>
+                <radialGradient id="steel" cx=".35" cy=".28" r=".8">
+                  <stop offset="0" stop-color="#8b908e"/>
+                  <stop offset=".2" stop-color="#5a605f"/>
+                  <stop offset=".52" stop-color="#333838"/>
+                  <stop offset=".8" stop-color="#242829"/>
+                  <stop offset="1" stop-color="#151819"/>
+                </radialGradient>
+                <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fff0bd"/>
+                  <stop offset=".35" stop-color="#d8ae68"/>
+                  <stop offset=".68" stop-color="#94703c"/>
+                  <stop offset="1" stop-color="#ebc47a"/>
+                </linearGradient>
+                <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <path d="M0 1h7M0 4h7" stroke="#fff" stroke-opacity=".025" stroke-width=".6"/>
+                  <circle cx="2" cy="6" r=".45" fill="#fff" fill-opacity=".08"/>
+                </pattern>
+                <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="13" stdDeviation="10" flood-color="#000" flood-opacity=".58"/>
+                </filter>
+              </defs>
+              <ellipse cx="211" cy="425" rx="151" ry="15" fill="#000" opacity=".35"/>
+              <g filter="url(#shadow)">
+                <path d="M58 389V184C58 99 126 31 210 31s152 68 152 153v205z" fill="url(#frame)" stroke="#858987" stroke-opacity=".65" stroke-width="2"/>
+                <path d="M72 389V184c0-77 62-139 138-139s138 62 138 139v205z" fill="#171a1b" stroke="#111314" stroke-width="7"/>
+                <g class="vault-door">
+                  <path d="M87 389V184c0-68 55-123 123-123s123 55 123 123v205z" fill="url(#steel)" stroke="#a2a5a1" stroke-opacity=".63" stroke-width="3"/>
+                  <path d="M87 389V184c0-68 55-123 123-123s123 55 123 123v205z" fill="url(#grain)" opacity=".8"/>
+                  <circle cx="210" cy="184" r="105" fill="none" stroke="#b1b2ac" stroke-opacity=".32" stroke-width="2"/>
+                  <circle cx="210" cy="184" r="93" fill="none" stroke="#121516" stroke-opacity=".75" stroke-width="5"/>
+                  <circle cx="210" cy="184" r="83" fill="none" stroke="#9c9e99" stroke-opacity=".35" stroke-width="1"/>
+                  <path d="M103 166a108 108 0 0 1 207 0" fill="none" stroke="#d8d9d4" stroke-opacity=".14" stroke-width="3"/>
+                  <g fill="url(#gold)" stroke="#252728" stroke-width="1">
+                    <circle cx="210" cy="81" r="5"/><circle cx="283" cy="111" r="5"/>
+                    <circle cx="313" cy="184" r="5"/><circle cx="283" cy="257" r="5"/>
+                    <circle cx="210" cy="287" r="5"/><circle cx="137" cy="257" r="5"/>
+                    <circle cx="107" cy="184" r="5"/><circle cx="137" cy="111" r="5"/>
+                  </g>
+                  <g transform="translate(210 184)">
+                    <circle r="41" fill="#252a2a" stroke="url(#gold)" stroke-width="4"/>
+                    <circle r="29" fill="none" stroke="#b5b7b2" stroke-opacity=".65" stroke-width="2"/>
+                    <circle r="7" fill="url(#gold)"/>
+                    <g stroke="url(#gold)" stroke-width="5" stroke-linecap="round">
+                      <path d="M0-34v27"/><path d="M34 0H7"/><path d="M0 34V7"/><path d="M-34 0h27"/>
+                    </g>
+                    <path d="M0-34v-12m34 46h12M0 34v12m-34-46h-12" stroke="#d8ae68" stroke-width="4" stroke-linecap="round"/>
+                    <circle r="47" fill="none" stroke="#d8ae68" stroke-opacity=".4" stroke-width="1"/>
+                  </g>
+                  <path d="M205 337h10v45h-10z" fill="url(#gold)" opacity=".75"/>
+                  <rect x="198" y="376" width="24" height="9" rx="2" fill="#171a1b" stroke="#bc965a" stroke-width="1.5"/>
+                </g>
+                <path d="M66 207h10v65H66zm278 0h10v65h-10z" fill="#777d7b" stroke="#16191a" stroke-width="2"/>
+                <circle cx="71" cy="218" r="2" fill="#d2b378"/><circle cx="71" cy="261" r="2" fill="#d2b378"/>
+                <circle cx="353" cy="218" r="2" fill="#d2b378"/><circle cx="353" cy="261" r="2" fill="#d2b378"/>
+                <path d="M64 390h294" stroke="#8c908c" stroke-opacity=".65" stroke-width="3"/>
+              </g>
+            </svg>
+          </button>
+          <div class="vault-halo" aria-hidden="true"></div>
+          <p class="vault-instruction">Click to open the vault <span aria-hidden="true">↗</span></p>
+        </div>
+      </div>
+
+      <footer class="footbar">
+        <span>Napoleon Bonaparte · 1769—1821</span>
+        <span>Turn the wheel. Enter the story.</span>
+      </footer>
+    </section>
+
+    <section class="archive" id="archive" aria-label="Napoleon Bonaparte biography" aria-hidden="true">
+      <header class="archive-header">
+        <div class="wordmark"><svg class="wordmark-crown" viewBox="0 0 24 20" aria-hidden="true"><path d="m2 5 5 4 5-7 5 7 5-4-2 10H4L2 5Z" fill="#d3a85e"/><path d="M4 17h16v2H4z" fill="#f0cb83"/></svg> Napoleon's Vault</div>
+        <div class="archive-title" id="archive-title">The life &amp; legacy · 01 / 06</div>
+        <button class="exit-button" id="exit-vault" type="button">← Exit archive</button>
+      </header>
+
+      <div class="slide-wrap" id="slide-wrap" aria-live="polite"></div>
+      <section class="economy-panel" id="economy-panel" aria-label="Napoleon's economic policies" aria-hidden="true" hidden>
+        <div class="economy-top">
+          <div class="slide-kicker">Treasury dossier · Economic policy</div>
+          <button class="exit-button" id="back-to-jewels" type="button">← Back to the jewels</button>
+        </div>
+        <div class="economy-slide-wrap" id="economy-slide-wrap" aria-live="polite"></div>
+        <footer class="economy-footer">
+          <div class="economy-count" id="economy-count">01 / 07</div>
+          <div class="economy-progress" id="economy-progress" role="progressbar" aria-label="Economic policy slides" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1">
+            <div class="economy-progress-fill" id="economy-progress-fill"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-economy-slide" type="button" aria-label="Previous economic slide">←</button>
+            <button class="nav-button" id="next-economy-slide" type="button" aria-label="Next economic slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="battle-panel" id="battle-panel" aria-label="Napoleon's alliances, rivalries, and battles" aria-hidden="true" hidden>
+        <div class="battle-top">
+          <div class="slide-kicker">Alliances &amp; rivalries · Decisive battles</div>
+          <button class="exit-button" id="back-to-globe" type="button">← Back to the globe</button>
+        </div>
+        <div class="battle-slide-wrap" id="battle-slide-wrap" aria-live="polite"></div>
+        <footer class="battle-footer">
+          <div class="battle-count" id="battle-count">01 / 06</div>
+          <div class="battle-progress" id="battle-progress" role="progressbar" aria-label="Alliances and battles slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+            <div class="battle-progress-fill" id="battle-progress-fill" style="width: 16.67%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-battle-slide" type="button" aria-label="Previous alliances and battles slide">←</button>
+            <button class="nav-button" id="next-battle-slide" type="button" aria-label="Next alliances and battles slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="campaign-panel" id="campaign-panel" aria-label="Napoleon's military campaigns" aria-hidden="true" hidden>
+        <div class="campaign-top">
+          <div class="slide-kicker">Military campaigns · 1796–1815</div>
+          <button class="exit-button" id="back-to-cannon" type="button">← Back to the cannon</button>
+        </div>
+        <div class="campaign-slide-wrap" id="campaign-slide-wrap" aria-live="polite"></div>
+        <footer class="campaign-footer">
+          <div class="campaign-count" id="campaign-count">01 / 06</div>
+          <div class="campaign-progress" id="campaign-progress" role="progressbar" aria-label="Military campaign slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+            <div class="campaign-progress-fill" id="campaign-progress-fill" style="width: 16.67%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-campaign-slide" type="button" aria-label="Previous military campaign slide">←</button>
+            <button class="nav-button" id="next-campaign-slide" type="button" aria-label="Next military campaign slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="reform-panel" id="reform-panel" aria-label="Napoleon's domestic reforms" aria-hidden="true" hidden>
+        <div class="reform-top">
+          <div class="slide-kicker">Domestic reforms · France at home</div>
+          <button class="exit-button" id="back-to-scales" type="button">← Back to the scales</button>
+        </div>
+        <div class="reform-slide-wrap" id="reform-slide-wrap" aria-live="polite"></div>
+        <footer class="reform-footer">
+          <div class="reform-count" id="reform-count">01 / 06</div>
+          <div class="reform-progress" id="reform-progress" role="progressbar" aria-label="Domestic reform slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+            <div class="reform-progress-fill" id="reform-progress-fill" style="width: 16.67%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-reform-slide" type="button" aria-label="Previous domestic reform slide">←</button>
+            <button class="nav-button" id="next-reform-slide" type="button" aria-label="Next domestic reform slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="propaganda-panel" id="propaganda-panel" aria-label="Napoleon's use of propaganda" aria-hidden="true" hidden>
+        <div class="propaganda-top">
+          <div class="slide-kicker">Propaganda dossier · Image &amp; power</div>
+          <button class="exit-button" id="back-to-poster" type="button">← Back to the poster</button>
+        </div>
+        <div class="propaganda-slide-wrap" id="propaganda-slide-wrap" aria-live="polite"></div>
+        <footer class="propaganda-footer">
+          <div class="propaganda-count" id="propaganda-count">01 / 06</div>
+          <div class="propaganda-progress" id="propaganda-progress" role="progressbar" aria-label="Propaganda slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+            <div class="propaganda-progress-fill" id="propaganda-progress-fill" style="width: 16.67%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-propaganda-slide" type="button" aria-label="Previous propaganda slide">←</button>
+            <button class="nav-button" id="next-propaganda-slide" type="button" aria-label="Next propaganda slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="religion-panel" id="religion-panel" aria-label="Religion in Napoleon's France" aria-hidden="true" hidden>
+        <div class="religion-top">
+          <div class="slide-kicker">Religion dossier · Faith &amp; power</div>
+          <button class="exit-button" id="back-to-cross" type="button">← Back to the cross</button>
+        </div>
+        <div class="religion-slide-wrap" id="religion-slide-wrap" aria-live="polite"></div>
+        <footer class="religion-footer">
+          <div class="religion-count" id="religion-count">01 / 06</div>
+          <div class="religion-progress" id="religion-progress" role="progressbar" aria-label="Religion slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+            <div class="religion-progress-fill" id="religion-progress-fill" style="width: 16.67%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-religion-slide" type="button" aria-label="Previous religion slide">←</button>
+            <button class="nav-button" id="next-religion-slide" type="button" aria-label="Next religion slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="historiography-panel" id="historiography-panel" aria-label="Historians' interpretations of Napoleon" aria-hidden="true" hidden>
+        <div class="historiography-top">
+          <div class="slide-kicker">Historiography · Ten perspectives &amp; review</div>
+          <button class="exit-button" id="back-to-bookshelf" type="button">← Back to the bookshelf</button>
+        </div>
+        <div class="historiography-slide-wrap" id="historiography-slide-wrap" aria-live="polite"></div>
+        <footer class="historiography-footer">
+          <div class="historiography-count" id="historiography-count">01 / 11</div>
+          <div class="historiography-progress" id="historiography-progress" role="progressbar" aria-label="Historiography slides" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1">
+            <div class="historiography-progress-fill" id="historiography-progress-fill" style="width: 9.09%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-historiography-slide" type="button" aria-label="Previous historiography slide">←</button>
+            <button class="nav-button" id="next-historiography-slide" type="button" aria-label="Next historiography slide">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="question-bank-panel" id="question-bank-panel" aria-label="Napoleon question bank" aria-hidden="true" hidden>
+        <div class="question-bank-top">
+          <div class="slide-kicker">Question Bank · Test your archive knowledge</div>
+          <button class="exit-button" id="back-to-historiography" type="button">← Back to the checklist</button>
+        </div>
+        <div class="question-bank-slide-wrap" id="question-bank-slide-wrap" aria-live="polite"></div>
+        <footer class="question-bank-footer">
+          <div class="question-bank-count" id="question-bank-count">01 / 11</div>
+          <div class="question-bank-progress" id="question-bank-progress" role="progressbar" aria-label="Question bank progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1">
+            <div class="question-bank-progress-fill" id="question-bank-progress-fill" style="width: 10%"></div>
+          </div>
+          <div class="nav-controls">
+            <button class="nav-button" id="previous-question" type="button" aria-label="Previous question">←</button>
+            <button class="nav-button" id="next-question" type="button" aria-label="Next question">→</button>
+          </div>
+        </footer>
+      </section>
+      <section class="contact-panel" id="contact-panel" aria-label="Contact the site curator" aria-hidden="true" hidden>
+        <div class="contact-top">
+          <div class="slide-kicker">The archive · Add your voice</div>
+          <button class="exit-button" id="back-to-question-bank" type="button">← Back to the Question Bank</button>
+        </div>
+        <div class="contact-slide-wrap">
+          <article class="contact-slide">
+            <div class="contact-copy">
+              <div class="slide-kicker">From the curator</div>
+              <h2 tabindex="-1">Thank you for exploring Napoleon's Vault.</h2>
+              <p>Hi, I hope you enjoyed this dedicated slide set of Napoleon. My name is Harmann and I am a student in highschool. If you are a teacher, student, scholar, historian, or just someone who wants to add information to this website, please fill in the contact form below with your inquiry.</p>
+            </div>
+            <form class="contact-form" id="contact-form">
+              <label for="contact-email">Your email</label>
+              <input id="contact-email" name="senderEmail" type="email" autocomplete="email" required>
+              <label for="contact-subject">Subject</label>
+              <input id="contact-subject" name="subject" type="text" maxlength="120" required>
+              <label for="contact-message">Feedback message</label>
+              <textarea id="contact-message" name="message" rows="5" required></textarea>
+              <button class="contact-submit" type="submit">Prepare email</button>
+              <p class="contact-note" id="contact-form-note">Submitting opens a draft in your email app; review it and press Send. This website does not transmit form data itself.</p>
+              <p class="contact-note">To: <a class="contact-address" href="mailto:harmannkhanuja@icloud.com">harmannkhanuja@icloud.com</a></p>
+            </form>
+          </article>
+        </div>
+      </section>
+      <footer class="archive-footer" id="archive-footer">
+        <div class="slide-count"><span id="slide-count">01 / 06</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Biography progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+          <div class="progress-fill" id="progress-fill" style="width: 16.67%"></div>
+        </div>
+        <div class="nav-controls">
+          <button class="nav-button" id="previous-slide" type="button" aria-label="Previous slide">←</button>
+          <button class="nav-button" id="next-slide" type="button" aria-label="Next slide">→</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="cannon-shot-overlay" id="cannon-shot-overlay" aria-hidden="true" hidden>
+    <span class="cannonball-flight"></span>
+  </div>
+
+  <script>
+    const slides = [
+      {
+        kicker: "01 · The man behind the myth",
+        title: "From Corsica to the center of Europe.",
+        content: "<p>Napoleon Bonaparte was a French military commander and statesman who rose to prominence during the French Revolution and became <strong>Emperor of the French</strong>.</p><p>His life is a story of ambition, extraordinary political change, and the enduring consequences of power.</p>",
+        visual: '<div class="stat-card"><span class="big-number">1769</span><p>Born 15 August<br>Ajaccio, Corsica</p></div>'
+      },
+      {
+        kicker: "02 · A revolution in motion",
+        title: "A young officer in a changing France.",
+        content: "<p>Born on the Mediterranean island of Corsica, Napoleon entered a French military school and trained as an artillery officer. The Revolution of 1789 upended the old order—and opened a path for a gifted young commander.</p><p>His victories in Italy and Egypt brought him fame, though the Egyptian campaign ended with a French retreat.</p>",
+        visual: '<figure class="portrait-card"><div class="seal"><img src="assets/napoleon-portrait.jpg" alt="Napoleon Bonaparte in a portrait by Jacques-Louis David" loading="lazy"></div><figcaption class="portrait-credit">Jacques-Louis David · 1812</figcaption></figure>'
+      },
+      {
+        kicker: "03 · The First Consul",
+        title: "He remade the institutions of France.",
+        content: "<p>In 1799, Napoleon helped overthrow the Directory and became First Consul. His government centralized administration, reorganized education, and reached a settlement with the Catholic Church.</p><p>The <strong>Napoleonic Code</strong>, enacted in 1804, established a civil legal framework whose influence spread far beyond France—while also reinforcing authority and excluding women from equal rights.</p>",
+        visual: '<div class="quote-card">“My true glory is not to have won forty battles…”<small>Napoleon, as reported at St. Helena</small></div>'
+      },
+      {
+        kicker: "04 · Emperor &amp; Europe",
+        title: "An empire at its height—and its limits.",
+        content: "<p>Crowned Emperor in 1804, Napoleon led France through years of war that transformed Europe. His armies won landmark victories, but resistance grew, and the costs of nearly continuous conflict mounted.</p><p>The disastrous 1812 invasion of Russia marked a turning point. Defeated and exiled to Elba in 1814, he returned briefly to power before his final defeat at Waterloo in 1815.</p>",
+        visual: '<div class="stat-card"><span class="big-number">1815</span><p>Defeat at Waterloo<br>Final exile begins</p></div>'
+      },
+      {
+        kicker: "05 · The final chapter",
+        title: "A legacy still being debated.",
+        content: "<p>Napoleon spent his final years in British captivity on the remote island of St. Helena, where he died on 5 May 1821, aged 51.</p><p>He left a complicated legacy: lasting legal and administrative reforms, the spread of revolutionary ideas, and wars that brought immense suffering. History remembers both the modernizer and the autocrat.</p>",
+        visual: '<div class="stat-card"><span class="big-number">1821</span><p>Died 5 May<br>St. Helena</p></div>'
+      },
+      {
+        kicker: "06 · The treasury",
+        title: "Investigate the hidden jewels.",
+        content: "<p>A trove of rubies, sapphires, lapis lazuli, diamonds, crowns, and gilded ornaments—with piles of French francs from Napoleon's era.</p><p>Hover over the collection, then open the treasury dossier to learn how money, trade, and war shaped his rule.</p>",
+        visual: `<div class="treasure-card">
+          <button class="treasure-button" id="investigate-treasure" type="button" aria-label="Click to investigate the crown jewels">
+            <svg class="treasure-art" viewBox="0 0 360 280" role="img" aria-label="Illustration of red rubies, sapphires, lapis lazuli, diamonds, French francs, a gold crown, and ornaments">
+              <defs>
+                <linearGradient id="ruby-stone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff9a8f"/><stop offset=".45" stop-color="#c5283d"/><stop offset="1" stop-color="#5a1026"/></linearGradient>
+                <linearGradient id="sapphire-stone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8ce5ff"/><stop offset=".48" stop-color="#2877c7"/><stop offset="1" stop-color="#101e58"/></linearGradient>
+                <linearGradient id="lapis-stone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#4c83ef"/><stop offset=".55" stop-color="#163b90"/><stop offset="1" stop-color="#101a52"/></linearGradient>
+                <linearGradient id="diamond-stone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b9dded"/><stop offset="1" stop-color="#67849f"/></linearGradient>
+                <linearGradient id="treasure-gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d6a64e"/><stop offset="1" stop-color="#795225"/></linearGradient>
+              </defs>
+              <g class="treasure-left">
+                <g transform="rotate(-8 76 202)">
+                  <rect x="18" y="176" width="118" height="66" rx="4" fill="#263f33" stroke="url(#treasure-gold)" stroke-width="2"/>
+                  <rect x="26" y="184" width="102" height="50" rx="2" fill="none" stroke="#d7bb79" stroke-opacity=".7"/>
+                  <circle cx="45" cy="208" r="13" fill="none" stroke="#d7bb79" stroke-width="1.5"/>
+                  <text x="66" y="207" fill="#f3d992" font-size="12" font-family="Georgia,serif">20</text>
+                  <text x="66" y="220" fill="#f3d992" font-size="7" letter-spacing="1" font-family="Arial,sans-serif">FRANCS</text>
+                  <path d="M37 226h75" stroke="#d7bb79" stroke-opacity=".55"/>
+                </g>
+                <g transform="translate(22 29)">
+                  <path d="M61 84 78 68h34l17 16-8 22-29 25-29-25z" fill="url(#ruby-stone)" stroke="#f4b99e" stroke-width="1.5"/>
+                  <path d="m78 68 14 63 15-63M61 84h68M78 68l-8 38m42-38 8 38" fill="none" stroke="#ffd7cc" stroke-opacity=".65" stroke-width="1"/>
+                </g>
+                <g transform="translate(119 133)">
+                  <path d="m0 14 19-14h28l19 14-33 42z" fill="url(#diamond-stone)" stroke="#f2f5ee" stroke-width="1.5"/>
+                  <path d="m0 14 33 42 5-42L19 0m19 14L47 0m-9 14 28 0" fill="none" stroke="#fff" stroke-opacity=".8"/>
+                </g>
+                <g fill="url(#treasure-gold)" stroke="#795225" stroke-width="1.5">
+                  <ellipse cx="145" cy="223" rx="23" ry="8"/><path d="M122 214v9c0 5 10 9 23 9s23-4 23-9v-9c0 5-10 9-23 9s-23-4-23-9z"/>
+                  <ellipse cx="145" cy="210" rx="23" ry="8"/><path d="M122 201v9c0 5 10 9 23 9s23-4 23-9v-9c0 5-10 9-23 9s-23-4-23-9z"/>
+                  <ellipse cx="145" cy="197" rx="23" ry="8"/>
+                </g>
+              </g>
+              <g class="treasure-right">
+                <g transform="translate(215 38)">
+                  <path d="M14 54 3 12l27 21L50 0l20 33 28-21-10 42z" fill="url(#treasure-gold)" stroke="#f5d894" stroke-width="2"/>
+                  <path d="M14 55h74l8 13H7z" fill="#a47735" stroke="#f5d894" stroke-width="1.5"/>
+                  <circle cx="50" cy="11" r="5" fill="#d84c50" stroke="#ffe0a2" stroke-width="1"/>
+                  <circle cx="21" cy="29" r="4" fill="#347cc8" stroke="#ffe0a2" stroke-width="1"/>
+                  <circle cx="79" cy="29" r="4" fill="#347cc8" stroke="#ffe0a2" stroke-width="1"/>
+                </g>
+                <g transform="translate(218 141)">
+                  <path d="m0 15 18-15h29l18 15-33 42z" fill="url(#sapphire-stone)" stroke="#bce9ff" stroke-width="1.5"/>
+                  <path d="m0 15 32 42 5-42L18 0m19 15L47 0m-10 15h28" fill="none" stroke="#d7f4ff" stroke-opacity=".8"/>
+                </g>
+                <g transform="translate(286 118)">
+                  <path d="m0 13 16-13h25l16 13-28 37z" fill="url(#lapis-stone)" stroke="#93b9ff" stroke-width="1.5"/>
+                  <path d="m0 13 29 37 4-37L16 0m17 13L41 0m-8 13h24" fill="none" stroke="#c1d9ff" stroke-opacity=".75"/>
+                  <circle cx="16" cy="7" r="1.4" fill="#f4d36a"/><circle cx="43" cy="24" r="1.2" fill="#f4d36a"/>
+                </g>
+                <path d="M260 223c9-9 19-9 28 0 9-9 19-9 28 0" fill="none" stroke="url(#treasure-gold)" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="260" cy="223" r="5" fill="#d6a64e"/><circle cx="288" cy="223" r="5" fill="#d6a64e"/><circle cx="316" cy="223" r="5" fill="#d6a64e"/>
+                <path d="M262 231h52" stroke="url(#treasure-gold)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="274" cy="237" r="3" fill="#f2d594"/><circle cx="300" cy="237" r="3" fill="#f2d594"/>
+              </g>
+            </svg>
+            <span class="treasure-prompt">Click to investigate the crown jewels ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const economySlides = [
+      {
+        kicker: "01 · The starting point",
+        title: "A battered state—not a personal fortune.",
+        content: "<p>Napoleon took power as First Consul in 1799. France was still recovering from Revolutionary inflation and the Directory's 1797 <strong>“two-thirds bankruptcy,”</strong> which repudiated two-thirds of the public debt.</p><p>His government relied on tax receipts, customs, borrowing, and payments extracted from conquered territories. Those were state finances—not a reliable measure of Napoleon's personal wealth.</p>",
+        statLabel: "French public debt",
+        stat: "2/3",
+        statNote: "Repudiated by the Directory in 1797, before Napoleon took power."
+      },
+      {
+        kicker: "02 · Money &amp; coinage",
+        title: "The franc germinal gave money a fixed measure.",
+        content: "<p>The 1803 law set a bimetallic standard for the franc: it was defined by a fixed quantity of both silver and gold. That helped restore confidence after years of unstable Revolutionary money.</p><p>Napoleon's gold <strong>20-franc coin</strong>, often called a Napoleond'or, became a recognizable piece of the new system.</p>",
+        statLabel: "One franc · 1803 standard",
+        stat: "0.2903 g",
+        statNote: "Pure gold per franc; the alternative silver definition was 4.5 g."
+      },
+      {
+        kicker: "03 · Banks, taxes &amp; the state",
+        title: "Centralized collection made the state stronger.",
+        content: "<p>Napoleon helped establish the Bank of France on 18 January 1800. It was created as a private corporation with public status, gained the Paris bank-note monopoly in 1803, and was not yet a modern state-owned central bank.</p><p>He reorganized tax collection and created the <strong>Cour des comptes</strong> in 1807 to audit public accounts. Taxes and customs funded government and armies; occupation payments also helped pay for war.</p>",
+        statLabel: "Institutions created",
+        stat: "1800 · 1807",
+        statNote: "Bank of France founded · Court of Accounts established."
+      },
+      {
+        kicker: "04 · Economic warfare",
+        title: "Britain was the principal target.",
+        content: "<p>Unable to defeat British sea power after Trafalgar in 1805, Napoleon tried to weaken Britain by shutting it out of European trade. The <strong>Berlin Decree (1806)</strong> and <strong>Milan Decree (1807)</strong> formed the core of this policy.</p><p>Britain answered with its own Orders in Council and naval blockades. French and British restrictions pulled neutral shipping into the conflict and disrupted commerce far beyond the two countries.</p>",
+        statLabel: "French blockade measures",
+        stat: "1806 → 1807",
+        statNote: "Berlin Decree followed by the Milan Decree, aimed at British trade."
+      },
+      {
+        kicker: "05 · The Continental System",
+        title: "A continent-wide embargo proved hard to enforce.",
+        content: "<p>The Continental System ordered ports under French influence to exclude British goods. Smuggling and loopholes persisted, while merchants, port cities, and consumers across Europe bore the cost of restrictions.</p><p>Portugal resisted the embargo; the French invasion of 1807 widened the conflict in Spain and Portugal. Russia loosened its enforcement by 1810, a major source of tension before Napoleon's 1812 invasion.</p>",
+        statLabel: "From embargo to invasion",
+        stat: "1806 → 1812",
+        statNote: "Continental System begins · French invasion of Russia."
+      },
+      {
+        kicker: "06 · Trade, industry &amp; legacy",
+        title: "Protection built industries—but trade paid the price.",
+        content: "<p>Tariffs favored French producers, while the government promoted substitutes for goods cut off by the blockade. In 1811, Napoleon backed beet-sugar production to reduce reliance on imported cane sugar.</p><p>Some industries gained protection, but ports and traders lost markets, smuggling spread, and Britain redirected commerce elsewhere. The embargo failed to force Britain to terms; years of war left France and much of Europe with heavy human and financial costs.</p>",
+        statLabel: "Industrial response",
+        stat: "1811",
+        statNote: "Imperial push for domestic beet sugar as colonial cane sugar became scarce."
+      },
+      {
+        kicker: "07 · The world at war",
+        title: "Allies, rivals &amp; the battlefield.",
+        content: "<p>Turn the globe to explore the shifting coalitions, decisive battles, and rival powers that shaped Napoleon's rise and fall.</p>",
+        statLabel: "Campaign dossier",
+        stat: "5 slides",
+        statNote: "Explore Napoleon's alliances, rivalries, and major battles."
+      }
+    ];
+
+    economySlides[6].visual = `<div class="globe-card">
+      <button class="globe-button" id="discover-rivalries" type="button" aria-label="Click the globe to discover Napoleon's rivalries and alliances">
+        <svg class="globe-art" viewBox="0 0 360 300" role="img" aria-label="Illustrated globe with gold continents and orbital lines">
+          <defs>
+            <radialGradient id="ocean" cx=".35" cy=".28" r=".8">
+              <stop stop-color="#4c7085"/><stop offset=".55" stop-color="#1b3749"/><stop offset="1" stop-color="#0b1720"/>
+            </radialGradient>
+            <linearGradient id="land" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#f0d48d"/><stop offset=".5" stop-color="#bd914b"/><stop offset="1" stop-color="#73502b"/>
+            </linearGradient>
+            <clipPath id="globe-clip"><circle cx="180" cy="142" r="103"/></clipPath>
+            <filter id="globe-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#000" flood-opacity=".5"/>
+            </filter>
+          </defs>
+          <ellipse cx="180" cy="151" rx="151" ry="62" fill="none" stroke="#d3a85e" stroke-opacity=".28" stroke-width="1.5" transform="rotate(-17 180 151)"/>
+          <g filter="url(#globe-shadow)">
+            <circle cx="180" cy="142" r="105" fill="url(#ocean)" stroke="#e0bf79" stroke-width="2"/>
+            <g clip-path="url(#globe-clip)">
+              <path d="m93 79 15-14 22 3 12 13-7 12-15 3-7 17-13-3-4-15-13-5z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <path d="m126 119 18 7 11 17-7 17-6 28-10 21-8-15-2-26-9-18 2-17z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <path d="m165 82 16-10 17 4 7 10-10 7-14-2-7 7-13-4z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <path d="m176 102 20-7 15 9 1 17-11 13-7 28-11 20-10-13 3-21-9-18 4-16-8-5z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <path d="m195 73 22-11 31 5 17 10 23 3 7 16-12 9-22-5-13 10-18-4-10 13-16-5-6-15-15-6z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <path d="m250 165 17-7 14 7-2 12-17 5-12-7z" fill="url(#land)" stroke="#f3d996" stroke-opacity=".65"/>
+              <ellipse cx="180" cy="142" rx="49" ry="103" fill="none" stroke="#d2e6e9" stroke-opacity=".34"/>
+              <ellipse cx="180" cy="142" rx="83" ry="103" fill="none" stroke="#d2e6e9" stroke-opacity=".27"/>
+              <ellipse cx="180" cy="142" rx="101" ry="36" fill="none" stroke="#d2e6e9" stroke-opacity=".3"/>
+              <path d="M75 142h210M87 107c52 22 134 22 186 0M87 177c52-22 134-22 186 0" fill="none" stroke="#d2e6e9" stroke-opacity=".24"/>
+            </g>
+          </g>
+          <circle cx="180" cy="142" r="113" fill="none" stroke="#f0d48d" stroke-opacity=".5" stroke-dasharray="2 8"/>
+          <circle cx="53" cy="178" r="3" fill="#f0d48d"/><circle cx="307" cy="115" r="3" fill="#f0d48d"/>
+        </svg>
+        <span class="globe-prompt">Click the globe to discover Napoleon's rivalries and alliances ↗</span>
+      </button>
+    </div>`;
+
+    const battleSlides = [
+      {
+        kicker: "01 · Alliances &amp; rivalries",
+        title: "Coalitions shifted. Britain stayed the rival.",
+        content: "<p>Britain, Austria, Prussia, and Russia led changing coalitions against France. Russia briefly allied with Napoleon after the <strong>Treaty of Tilsit (1807)</strong>; that partnership broke down before the 1812 invasion. France also relied on allied and satellite states, including the Confederation of the Rhine.</p><p>Three earlier turning points show how those alliances changed:</p>",
+        highlights: [
+          { title: "Austerlitz", detail: "<strong>2 Dec 1805</strong> · ~73,000 French vs ~85,000 Austrian-Russian troops." },
+          { title: "Jena–Auerstedt", detail: "<strong>14 Oct 1806</strong> · Two linked battles; 200,000+ troops across both fronts." },
+          { title: "Wagram", detail: "<strong>5–6 Jul 1809</strong> · Two days; roughly 300,000 troops in the Austrian campaign." }
+        ],
+        statLabel: "Treaty of Tilsit",
+        stat: "1807",
+        statNote: "A short-lived Franco-Russian alliance; the rivals were at war again by 1812."
+      },
+      {
+        kicker: "02 · Britain &amp; the sea",
+        title: "Trafalgar ended the invasion plan.",
+        content: "<p>Napoleon's chief rival was Britain, but there were no Napoleonic battles fought on the British mainland. The famous clash was the <strong>Battle of Trafalgar</strong>, fought off the coast of Spain on 21 October 1805.</p><p>Admiral Nelson's Royal Navy defeated the combined French and Spanish fleet. The loss ended Napoleon's near-term plan to invade across the Channel and left Britain dominant at sea. Nelson was killed during the victory.</p>",
+        statLabel: "Ships of the line",
+        stat: "27 vs 33",
+        statNote: "British fleet vs combined French-Spanish fleet at Trafalgar · 21 Oct 1805."
+      },
+      {
+        kicker: "03 · Russia &amp; the retreat",
+        title: "Borodino opened the road to Moscow.",
+        content: "<p>After Russia loosened its participation in the Continental System, Napoleon invaded in 1812. At the <strong>Battle of Borodino</strong> on 7 September, his Grande Armée fought the Russian army in one of the bloodiest single-day battles of the campaign.</p><p>The French held the field, but Russian forces withdrew in order. Napoleon entered Moscow days later; the city did not bring the peace he wanted, and the long retreat devastated his army.</p>",
+        statLabel: "Forces at Borodino",
+        stat: "~130k vs ~120k",
+        statNote: "French Grande Armée vs Russian army · 7 Sep 1812 · estimates vary."
+      },
+      {
+        kicker: "04 · The coalition returns",
+        title: "Leipzig became the Battle of Nations.",
+        content: "<p>At <strong>Leipzig</strong>, 16–19 October 1813, Napoleon faced a coalition of Russia, Prussia, Austria, and Sweden. After four days of fighting, French forces retreated west across the Elster River.</p><p>The defeat broke French control over much of Germany. It was the largest European battle before the First World War by the number of troops involved, and it showed how former rivals could unite against Napoleon.</p>",
+        statLabel: "Forces at Leipzig",
+        stat: "~190k vs 300k+",
+        statNote: "French forces vs the allied coalition · 16–19 Oct 1813 · rounded estimates."
+      },
+      {
+        kicker: "05 · The final campaign",
+        title: "Waterloo ended the Hundred Days.",
+        content: "<p>After escaping exile on Elba, Napoleon returned to power for the Hundred Days. At <strong>Waterloo</strong> in present-day Belgium on 18 June 1815, his French army fought Wellington's Anglo-Allied force; Prussian troops under Blücher joined the battle later in the day.</p><p>Napoleon was defeated and abdicated again. Waterloo was not in Britain: it was the final major battle of his rule and the close of the Napoleonic Wars.</p>",
+        statLabel: "Forces at Waterloo",
+        stat: "~73k vs ~68k",
+        statNote: "French vs Anglo-Allied troops; about 50,000 Prussians arrived later · 18 Jun 1815."
+      },
+      {
+        kicker: "06 · The campaign archive",
+        title: "Light the cannon to enter the campaigns.",
+        content: "<p>Explore five chapters, from Italy and Egypt to Spain, Russia, and Napoleon's final defeat.</p>",
+        visual: `<div class="cannon-card">
+          <button class="cannon-button" id="light-cannon" type="button" aria-label="Light the cannon to explore Napoleon's military campaigns">
+            <svg class="cannon-art" viewBox="0 0 400 225" role="img" aria-label="Illustration of a Napoleonic-era field cannon">
+              <defs>
+                <linearGradient id="cannon-wood" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#a97843"/><stop offset=".5" stop-color="#674126"/><stop offset="1" stop-color="#34251b"/>
+                </linearGradient>
+                <linearGradient id="cannon-bronze" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#e3ca91"/><stop offset=".34" stop-color="#a98950"/><stop offset=".72" stop-color="#66583d"/><stop offset="1" stop-color="#322e28"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="207" cy="211" rx="150" ry="10" fill="#000" opacity=".28"/>
+              <path d="M107 126 299 126 281 153 157 160 119 148Z" fill="url(#cannon-wood)" stroke="#cda36b" stroke-width="3"/>
+              <path d="m127 142 30 17m122-18-17 18" stroke="#d7b17b" stroke-width="4"/>
+              <g fill="#382a20" stroke="#d0a76c" stroke-width="4">
+                <circle cx="143" cy="173" r="38"/><circle cx="281" cy="173" r="38"/>
+              </g>
+              <g fill="none" stroke="#c9975b" stroke-width="3">
+                <circle cx="143" cy="173" r="28"/><circle cx="281" cy="173" r="28"/>
+                <path d="M143 137v72m-36-36h72m-62-26 52 52m0-52-52 52M281 137v72m-36-36h72m-62-26 52 52m0-52-52 52"/>
+              </g>
+              <circle cx="143" cy="173" r="8" fill="#e0bd7d"/><circle cx="281" cy="173" r="8" fill="#e0bd7d"/>
+              <path d="M99 81 299 79 319 89v20l-19 14-201-4-12-15V95Z" fill="url(#cannon-bronze)" stroke="#ecd29b" stroke-width="3"/>
+              <path d="m116 87 176-1m-180 25 185 5" fill="none" stroke="#f1d99f" stroke-opacity=".52" stroke-width="3"/>
+              <path d="m130 81 1 40m164-42 2 41" stroke="#493f2d" stroke-width="7"/>
+              <path d="m130 81 1 40m164-42 2 41" stroke="#d5b77d" stroke-width="2"/>
+              <ellipse cx="319" cy="99" rx="8" ry="15" fill="#272522" stroke="#ecd29b" stroke-width="3"/>
+              <path d="M97 86 83 92v14l14 9" fill="#78633e" stroke="#ecd29b" stroke-width="3"/>
+              <circle cx="141" cy="81" r="4" fill="#352a1e" stroke="#f0d48d" stroke-width="2"/>
+              <circle class="cannonball-origin" cx="326" cy="99" r="1" fill="transparent"/>
+            </svg>
+            <span class="cannon-fuse-spark" aria-hidden="true"></span>
+            <span class="cannon-muzzle-flash" aria-hidden="true"></span>
+            <span class="cannon-smoke" aria-hidden="true"></span>
+            <span class="cannon-prompt">Click to light the cannon ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const militaryCampaignSlides = [
+      {
+        kicker: "01 · Italy · 1796–1797",
+        title: "Italy made Napoleon a celebrated commander.",
+        content: "<p>Taking command of the <strong>Army of Italy</strong> in 1796, Napoleon used speed and concentrated attacks to separate Sardinian-Piedmontese forces from Austria. A series of victories—including Lodi, Arcole, and Rivoli—pushed French influence across northern Italy.</p><p>The campaign ended with the <strong>Treaty of Campo Formio</strong> in 1797 and made the young general a national figure.</p>",
+        statLabel: "French force at campaign outset",
+        stat: "~37,000",
+        statNote: "Approximate strength of the Army of Italy in 1796; figures vary by source."
+      },
+      {
+        kicker: "02 · Egypt & Syria · 1798–1801",
+        title: "Egypt brought victory on land—and defeat at sea.",
+        content: "<p>Napoleon sailed to Egypt in 1798 to challenge British influence and threaten its routes to India. French forces won at the <strong>Pyramids</strong>, but the Royal Navy destroyed much of the French fleet at the Battle of the Nile, leaving the army isolated.</p><p>Napoleon returned to France in 1799. French troops remained in Egypt until their capitulation in 1801.</p>",
+        statLabel: "Expeditionary force",
+        stat: "~38,000",
+        statNote: "French troops sent with the 1798 expedition; estimates vary."
+      },
+      {
+        kicker: "03 · Central Europe · 1805",
+        title: "Ulm and Austerlitz reshaped the map.",
+        content: "<p>In the Ulm campaign, French maneuver forced a large Austrian army to surrender before it could unite with Russian forces. On <strong>2 December 1805</strong>, Napoleon then defeated the Austrian-Russian coalition at Austerlitz.</p><p>The victory helped dissolve the Holy Roman Empire and strengthened French influence across central Europe.</p>",
+        statLabel: "Austerlitz forces",
+        stat: "~73k vs ~85k",
+        statNote: "Approximate French and Austrian-Russian strengths · 2 Dec 1805."
+      },
+      {
+        kicker: "04 · Iberia · 1808–1814",
+        title: "Spain became a draining war of resistance.",
+        content: "<p>Napoleon's intervention in Spain in 1808 sparked an uprising and a prolonged conflict across the Iberian Peninsula. Spanish guerrillas, Portuguese forces, and a British-led army under Wellington tied down French troops and repeatedly contested control.</p><p>The Peninsular War weakened French power and ended with French forces driven from Spain in 1814.</p>",
+        statLabel: "Peninsular War",
+        stat: "1808–14",
+        statNote: "Six years of campaigning across Spain and Portugal."
+      },
+      {
+        kicker: "05 · Russia & the final defeat · 1812–1815",
+        title: "The retreat from Russia began the empire's collapse.",
+        content: "<p>In 1812 Napoleon invaded Russia with a vast multinational army. Russian forces withdrew, Moscow was evacuated, and the French retreat through winter destroyed much of the Grande Armée.</p><p>Defeat at <strong>Leipzig</strong> in 1813 forced Napoleon back toward France. After his return from Elba, the loss at <strong>Waterloo</strong> in 1815 ended his rule.</p>",
+        statLabel: "From invasion to Waterloo",
+        stat: "1812–15",
+        statNote: "A multinational invasion force numbering in the hundreds of thousands; estimates vary."
+      },
+      {
+        kicker: "06 · France's balance",
+        title: "What did Napoleon's reforms leave in the balance?",
+        content: "<p>Napoleon reshaped French law, government, finance, education, and military service. Weigh those domestic reforms—and their costs—to continue.</p>",
+        visual: `<div class="balance-card">
+          <button class="balance-scale-button" id="check-france-balance" type="button" aria-label="Click to check France's balance">
+            <svg class="balance-scale-art" viewBox="0 0 400 260" role="img" aria-label="A balance scale with gold coins weighing down the right pan">
+              <defs>
+                <linearGradient id="scale-gold" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#f0d48d"/><stop offset=".48" stop-color="#c59a53"/><stop offset="1" stop-color="#71502c"/>
+                </linearGradient>
+                <linearGradient id="scale-steel" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#d9c18d"/><stop offset=".5" stop-color="#8f805f"/><stop offset="1" stop-color="#4a4234"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="229" rx="147" ry="11" fill="#000" opacity=".26"/>
+              <path d="M187 89h26l14 115h-54z" fill="url(#scale-steel)" stroke="#d3a85e" stroke-width="2"/>
+              <path d="M143 207h114l20 15H123z" fill="url(#scale-gold)" stroke="#e4c47f" stroke-width="2"/>
+              <circle cx="200" cy="92" r="13" fill="#39352c" stroke="#f0d48d" stroke-width="4"/>
+              <g class="balance-beam">
+                <path d="M52 87H348" fill="none" stroke="url(#scale-gold)" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="200" cy="87" r="11" fill="#37332a" stroke="#f0d48d" stroke-width="4"/>
+                <path d="M65 89v59m10-59v59m240-59v59m10-59v59" fill="none" stroke="#d0aa67" stroke-width="3"/>
+                <path class="scale-pan-left" d="M34 148q36 39 72 0z" fill="url(#scale-steel)" stroke="#e4c47f" stroke-width="3"/>
+                <path class="scale-pan-right" d="M284 148q36 39 72 0z" fill="url(#scale-steel)" stroke="#e4c47f" stroke-width="3"/>
+                <path d="M46 150h58m228 0h58" stroke="#f0d48d" stroke-width="2" opacity=".7"/>
+                <g class="scale-heavy-load" fill="url(#scale-gold)" stroke="#f0d48d" stroke-width="2">
+                  <ellipse cx="307" cy="144" rx="11" ry="5"/>
+                  <ellipse cx="329" cy="144" rx="11" ry="5"/>
+                  <path d="M304 137h20v7h-20z"/>
+                  <ellipse cx="314" cy="137" rx="10" ry="4"/>
+                  <path d="M326 139h16v6h-16z"/>
+                  <ellipse cx="334" cy="139" rx="8" ry="3.5"/>
+                </g>
+              </g>
+            </svg>
+            <span class="scale-prompt">Click to check France's balance ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const domesticReformSlides = [
+      {
+        kicker: "01 · Civil law · 1804",
+        title: "The Civil Code standardized French law.",
+        content: "<p>The <strong>Code civil</strong>, later known as the Napoleonic Code, organized civil law around property rights, secular authority, and legal equality for men. It replaced many regional legal customs and spread through territories under French influence.</p><p>Its limits mattered too: the Code placed women under the legal authority of fathers or husbands and restricted their rights.</p>",
+        statLabel: "Code civil",
+        stat: "1804",
+        statNote: "Promulgated in March; a lasting framework for French civil law."
+      },
+      {
+        kicker: "02 · Administration · 1800",
+        title: "Prefects brought the state into every department.",
+        content: "<p>The Consulate created the prefect system in 1800. Appointed by the central government, prefects supervised local administration, public order, and implementation of national policy.</p><p>This strengthened consistency and state capacity, while concentrating authority in Paris.</p>",
+        statLabel: "Prefect system",
+        stat: "1800",
+        statNote: "A prefect represented central government in each département."
+      },
+      {
+        kicker: "03 · Public finance · 1800–1803",
+        title: "A stronger treasury helped stabilize the franc.",
+        content: "<p>Napoleon's government reorganized tax collection and founded the <strong>Bank of France</strong> in 1800. The Germinal franc of 1803 tied the currency to fixed quantities of gold and silver, supporting monetary stability for decades.</p><p>These measures improved state finances, though taxation and war spending remained central features of the regime.</p>",
+        statLabel: "Bank / Germinal franc",
+        stat: "1800 / 1803",
+        statNote: "The Bank of France was founded in 1800; the new franc standard followed in 1803."
+      },
+      {
+        kicker: "04 · Religion & education · 1801–1802",
+        title: "The state reconciled with the Church—and trained its elite.",
+        content: "<p>The <strong>Concordat of 1801</strong> restored relations with the Catholic Church while keeping it under state oversight. In 1802, Napoleon established state lycées to educate future officials and officers and founded the Légion d'honneur to recognize service.</p><p>Education and public honors became tools for building loyalty to the state.</p>",
+        statLabel: "Concordat · lycées · Légion d'honneur",
+        stat: "1801–02",
+        statNote: "A settlement with the Church and new state institutions for education and service."
+      },
+      {
+        kicker: "05 · Conscription · 1793–1798",
+        title: "The levée en masse came before Napoleon.",
+        content: "<p>The <strong>levée en masse</strong> was proclaimed by the French revolutionary government in 1793, before Napoleon ruled. The 1798 Jourdan–Delbrel law established conscription under the Directory; Napoleon's regime continued and expanded that system to supply its armies.</p><p>Military service helped sustain the empire's campaigns, but also brought heavy burdens, draft evasion, and resistance at home.</p>",
+        statLabel: "Revolutionary levy → conscription law",
+        stat: "1793 → 1798",
+        statNote: "The levée en masse was revolutionary, not a policy first created by Napoleon."
+      },
+      {
+        kicker: "06 · A call to arms",
+        title: "A recruitment poster opens another story.",
+        content: "<p>This pinned, recruitment-style poster invites you to examine how official messages, images, and ceremony shaped Napoleon's public image.</p>",
+        visual: `<div class="poster-card">
+          <button class="poster-button" id="reveal-propaganda" type="button" aria-label="Click the poster to reveal its information" aria-expanded="false">
+            <div class="poster-sheet">
+              <svg class="poster-pin" viewBox="0 0 32 40" aria-hidden="true">
+                <path d="M16 19 14 38l4-1 1-18" fill="#77736d" stroke="#3b3630" stroke-width="1"/>
+                <circle cx="16" cy="12" r="10" fill="#9e3f2e" stroke="#62291f" stroke-width="2"/>
+                <circle cx="13" cy="9" r="3" fill="#efb68e" opacity=".8"/>
+              </svg>
+              <span class="poster-kicker">La Grande Armée</span>
+              <span class="poster-seal" aria-hidden="true">✦</span>
+              <h3 class="poster-reveal" aria-hidden="true">Join Napoleon's Grande Armée</h3>
+              <span class="poster-rule" aria-hidden="true"></span>
+              <p class="poster-caption">Duty · Honour · France</p>
+            </div>
+            <span class="poster-prompt">Click the poster to reveal its information ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const propagandaSlides = [
+      {
+        kicker: "01 · Official bulletins · 1805",
+        title: "Military bulletins turned campaigns into stories.",
+        content: "<p>The <strong>Bulletins de la Grande Armée</strong> carried official accounts of campaigns to readers in France. They celebrated victories and the emperor's leadership, while setbacks and losses could be softened or omitted.</p><p>The reports made distant battles part of a carefully shaped national narrative.</p>",
+        statLabel: "Grande Armée bulletins",
+        stat: "1805",
+        statNote: "The campaign bulletins became prominent during the 1805 war against Austria and Russia."
+      },
+      {
+        kicker: "02 · Press controls · 1800",
+        title: "Censorship narrowed the space for dissent.",
+        content: "<p>Napoleon's government restricted independent newspapers and placed the press under increasing state supervision. A 1800 measure cut the number of Paris newspapers allowed to publish to thirteen.</p><p>Official messaging gained reach as critical reporting became harder to sustain.</p>",
+        statLabel: "Paris newspapers permitted",
+        stat: "13",
+        statNote: "After press restrictions in 1800; the regime continued to monitor and censor publications."
+      },
+      {
+        kicker: "03 · Art & image · 1801–1805",
+        title: "Paintings made leadership look heroic.",
+        content: "<p>Jacques-Louis David's <strong>Napoleon Crossing the Alps</strong> presents the general on a rearing horse, surrounded by the names of earlier commanders. The image is symbolic: Napoleon crossed the Alps with the reserve army in 1800, but not in this theatrical pose.</p><p>David produced five versions of the painting, spreading a consistent image of energy and command.</p>",
+        statLabel: "Versions of David's portrait",
+        stat: "5",
+        statNote: "Painted between 1801 and 1805 for different royal and state collections."
+      },
+      {
+        kicker: "04 · Ceremony & symbols · 1804",
+        title: "Imperial spectacle helped legitimize power.",
+        content: "<p>At Notre-Dame on <strong>2 December 1804</strong>, Napoleon crowned himself Emperor of the French in a ceremony attended by Pope Pius VII. Eagles, laurel wreaths, medals, and elaborate court ritual connected the new regime to older traditions of authority.</p><p>These symbols presented personal rule as national renewal.</p>",
+        statLabel: "Imperial coronation",
+        stat: "2 Dec 1804",
+        statNote: "Notre-Dame Cathedral, Paris."
+      },
+      {
+        kicker: "05 · Recruitment & memory",
+        title: "The image promised glory; war brought costs.",
+        content: "<p>Recruitment language linked service to honour and advancement, but many soldiers entered through conscription. Official stories could not erase the human cost of campaigns, defeats, and occupation.</p><p>The poster on the previous slide is an original illustration, not an authentic Napoleonic artifact. It echoes the persuasive visual language used to frame military service.</p>",
+        statLabel: "Propaganda's reach",
+        stat: "Image + story",
+        statNote: "Messages could shape public memory, but could not fully control experience or dissent."
+      },
+      {
+        kicker: "06 · Faith & authority",
+        title: "Religion and power were tightly entwined.",
+        content: "<p>Explore the place of religion in France after the Revolution, Napoleon's settlement with the Catholic Church, and the complicated relationship between his beliefs and his political goals.</p>",
+        visual: `<div class="ascension-card">
+          <button class="ascension-button" id="open-religion" type="button" aria-label="Click to find out about religion" aria-expanded="false">
+            <svg class="ascension-art" viewBox="0 0 360 270" aria-hidden="true">
+              <defs>
+                <radialGradient id="ascension-aura" cx="50%" cy="48%" r="55%">
+                  <stop offset="0" stop-color="#f0d7a4" stop-opacity=".26"/>
+                  <stop offset="1" stop-color="#f0d7a4" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="cross-wood" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#e4c487"/>
+                  <stop offset=".48" stop-color="#9d7642"/>
+                  <stop offset="1" stop-color="#60482c"/>
+                </linearGradient>
+                <linearGradient id="robe-light" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff8e9"/>
+                  <stop offset="1" stop-color="#c9b58e"/>
+                </linearGradient>
+              </defs>
+              <circle cx="180" cy="135" r="118" fill="url(#ascension-aura)"/>
+              <circle cx="180" cy="135" r="91" fill="none" stroke="#d3a85e" stroke-opacity=".16"/>
+              <g class="sacred-cross">
+                <path d="M165 42h30v190h-30z" fill="url(#cross-wood)" stroke="#f0d7a4" stroke-opacity=".56" stroke-width="2"/>
+                <path d="M82 103h196v29H82z" fill="url(#cross-wood)" stroke="#f0d7a4" stroke-opacity=".56" stroke-width="2"/>
+                <path d="M171 49v176M89 110h182" stroke="#f7e3bc" stroke-opacity=".25" stroke-width="2"/>
+              </g>
+              <g class="jesus-figure">
+                <circle cx="180" cy="68" r="21" fill="none" stroke="#f1d392" stroke-opacity=".9" stroke-width="2"/>
+                <path d="M171 65q9-12 18 0v7h-18z" fill="#6f513b"/>
+                <circle cx="180" cy="74" r="8" fill="#e1bd8d"/>
+                <path d="M174 81q6 4 12 0l5 8-11 7-11-7z" fill="#b08b5b"/>
+                <path d="M172 94c-15 2-23 0-39-5l-20-5-3 9 23 10c17 7 28 8 41 2M188 94c15 2 23 0 39-5l20-5 3 9-23 10c-17 7-28 8-41 2" fill="none" stroke="url(#robe-light)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M176 94h8l10 34 9 31c-14 10-38 10-52 0l9-31z" fill="url(#robe-light)" stroke="#ad9875" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M180 98v51m-17-20 17 7 17-7" fill="none" stroke="#b49a70" stroke-opacity=".68" stroke-width="2"/>
+              </g>
+            </svg>
+            <span class="ascension-prompt">Click to find out about religion ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const religionSlides = [
+      {
+        kicker: "01 · The Concordat · 1801",
+        title: "The Concordat reopened a path to public worship.",
+        content: "<p>After years of revolutionary conflict with the Catholic Church, Napoleon reached an agreement with Pope Pius VII. Catholicism was recognized as the faith of most French people—not reinstated as the state religion—and churches could resume public worship.</p><p>The settlement repaired relations while leaving the government with significant control.</p>",
+        statLabel: "Concordat",
+        stat: "1801",
+        statNote: "Agreement between the French government and Pope Pius VII."
+      },
+      {
+        kicker: "02 · Church & state · 1802",
+        title: "The state restored the Church under close supervision.",
+        content: "<p>The Organic Articles, added by Napoleon's government in 1802, regulated Catholic worship and clergy. The government nominated bishops, while the Pope granted canonical institution; clergy also became salaried public servants.</p><p>Religious life returned, but the Church did not regain its former independence from the state.</p>",
+        statLabel: "Organic Articles",
+        stat: "1802",
+        statNote: "Government regulations governing religious practice in France."
+      },
+      {
+        kicker: "03 · Religious communities",
+        title: "Recognition expanded, but equality remained uneven.",
+        content: "<p>Protestant communities received an organized place in the new religious framework. Jewish emancipation had been granted during the Revolution in 1791; Napoleon convened Jewish assemblies in 1806–07 and established consistories in 1808.</p><p>That recognition came with limits: an 1808 decree also imposed temporary restrictions on some Jewish commercial activity.</p>",
+        statLabel: "From emancipation to consistories",
+        stat: "1791–1808",
+        statNote: "Jewish emancipation began before Napoleon; his policies both organized and restricted Jewish life."
+      },
+      {
+        kicker: "04 · Napoleon's beliefs",
+        title: "His religious policy was pragmatic and personal belief is hard to pin down.",
+        content: "<p>Napoleon was baptized Catholic in Ajaccio. As ruler, he treated religion as a powerful source of social cohesion and political legitimacy, but his actions shifted with imperial priorities.</p><p>The Concordat and his ceremonial relationship with the Church reveal a calculated partnership more clearly than they reveal the full depth of his private faith.</p>",
+        statLabel: "Born in Corsica",
+        stat: "1769",
+        statNote: "Baptized Catholic; his private convictions cannot be reduced to a simple label."
+      },
+      {
+        kicker: "05 · The emperor & the Pope",
+        title: "The alliance broke when the Pope resisted imperial control.",
+        content: "<p>Pope Pius VII attended Napoleon's 1804 coronation, but their relationship deteriorated as the emperor pressed to control Church affairs. In 1809 Napoleon annexed the Papal States and had the Pope arrested.</p><p>The episode exposed the limits of the Concordat: Napoleon wanted religious support, but not an independent authority challenging his rule.</p>",
+        statLabel: "Papal States annexed",
+        stat: "1809",
+        statNote: "Pius VII was arrested and held under French authority."
+      },
+      {
+        kicker: "06 · Historiography",
+        title: "What do historians see when they open the archive?",
+        content: "<p>Open the bookshelf to compare ten historians' approaches to Napoleon and the Revolution around him. Each perspective is summarized from a named book; contextual works are marked where they do not focus directly on Napoleon.</p>",
+        visual: `<div class="bookshelf-card">
+          <button class="bookshelf-button" id="open-historiography" type="button" aria-label="Click here to view historiography" aria-expanded="false">
+            <svg class="bookshelf-art" viewBox="0 0 360 270" aria-hidden="true">
+              <defs>
+                <linearGradient id="shelf-wood" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#dfbd80"/>
+                  <stop offset=".5" stop-color="#987044"/>
+                  <stop offset="1" stop-color="#5a412b"/>
+                </linearGradient>
+              </defs>
+              <circle cx="180" cy="135" r="118" fill="rgba(211,168,94,.08)"/>
+              <g class="bookshelf-frame">
+                <path d="M75 41h210v198H75z" fill="#171717" stroke="url(#shelf-wood)" stroke-width="8"/>
+                <path d="M78 137h204v13H78zM78 219h204v13H78z" fill="url(#shelf-wood)" stroke="#d8b675" stroke-width="1"/>
+                <path d="M88 51v178m184-178v178" stroke="#f4d79d" stroke-opacity=".27" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:0ms;--fall-x:-52px;--fall-angle:-42deg">
+                <rect x="95" y="82" width="21" height="51" rx="2" fill="#8f3c32" stroke="#e0b875" stroke-width="1.5"/>
+                <path d="M100 90h11m-11 34h11" stroke="#e7ca91" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:55ms;--fall-x:-25px;--fall-angle:-24deg">
+                <rect x="118" y="68" width="20" height="65" rx="2" fill="#334d48" stroke="#d9b36f" stroke-width="1.5"/>
+                <path d="M123 78h10m-10 45h10" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:105ms;--fall-x:25px;--fall-angle:22deg">
+                <rect x="140" y="75" width="19" height="58" rx="2" fill="#a77c42" stroke="#f0d7a4" stroke-width="1.5"/>
+                <path d="M145 84h9m-9 40h9" stroke="#f0dfb8" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:25ms;--fall-x:48px;--fall-angle:38deg">
+                <rect x="161" y="59" width="23" height="74" rx="2" fill="#343a50" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M167 69h11m-11 54h11" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:135ms;--fall-x:-40px;--fall-angle:-34deg">
+                <rect x="186" y="73" width="20" height="60" rx="2" fill="#823d36" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M191 82h10m-10 42h10" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:80ms;--fall-x:42px;--fall-angle:32deg">
+                <rect x="208" y="64" width="22" height="69" rx="2" fill="#4a5542" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M214 74h10m-10 50h10" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:165ms;--fall-x:60px;--fall-angle:48deg">
+                <rect x="232" y="80" width="21" height="53" rx="2" fill="#a46d4a" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M237 88h11m-11 37h11" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:90ms;--fall-x:-60px;--fall-angle:-50deg">
+                <rect x="105" y="160" width="25" height="55" rx="2" fill="#5b4b69" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M111 169h13m-13 37h13" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:30ms;--fall-x:34px;--fall-angle:28deg">
+                <rect x="135" y="154" width="21" height="61" rx="2" fill="#8e4737" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M140 164h11m-11 42h11" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:145ms;--fall-x:57px;--fall-angle:44deg">
+                <rect x="160" y="163" width="24" height="52" rx="2" fill="#3e5a56" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M166 171h12m-12 36h12" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:65ms;--fall-x:-27px;--fall-angle:-23deg">
+                <rect x="188" y="151" width="20" height="64" rx="2" fill="#9a7541" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M193 161h10m-10 44h10" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:115ms;--fall-x:-48px;--fall-angle:-39deg">
+                <rect x="212" y="158" width="24" height="57" rx="2" fill="#36435b" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M218 167h12m-12 39h12" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+              <g class="falling-book" style="--book-delay:185ms;--fall-x:17px;--fall-angle:18deg">
+                <rect x="240" y="166" width="20" height="49" rx="2" fill="#8a463b" stroke="#d8b675" stroke-width="1.5"/>
+                <path d="M245 174h10m-10 33h10" stroke="#e6cc98" stroke-width="2"/>
+              </g>
+            </svg>
+            <span class="bookshelf-prompt">Click here to view historiography ↗</span>
+          </button>
+        </div>`
+      }
+    ];
+
+    const historiographySlides = [
+      {
+        name: "Jean Tulard",
+        field: "Biography · political myth",
+        view: "Tulard treats Napoleon's image as France's savior as part of the history itself: the legend was constructed, revived, and used politically, not simply inherited.",
+        sourceTitle: "Napoléon, ou, Le mythe du sauveur (1986)",
+        sourceUrl: "https://archive.org/details/napoleonoulemyth0000tula",
+        sourceNote: "View summarized from the book, not a direct quotation.",
+        image: "assets/historians/jean-tulard.jpg",
+        imageAlt: "Portrait of Jean Tulard",
+        imageCredit: "G. Garitan",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Jean_Tulard_1703.JPG",
+        imageLicense: "CC BY-SA 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      {
+        name: "Thierry Lentz",
+        field: "Political · institutional history",
+        view: "Lentz's multi-volume history looks beyond the emperor's personality to the institutions, policies, and state machinery that sustained the Empire.",
+        sourceTitle: "Nouvelle histoire du Premier Empire (2002–)",
+        sourceUrl: "https://catalogue.bnf.fr/rechercher.do?motRecherche=Nouvelle%20histoire%20du%20Premier%20Empire%20Thierry%20Lentz&critereRecherche=0&depart=0",
+        sourceNote: "View summarized from the book series, not a direct quotation.",
+        image: "assets/historians/thierry-lentz.jpg",
+        imageAlt: "Portrait of Thierry Lentz",
+        imageCredit: "Archives famille Lentz",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Thierry_Lentz.jpg",
+        imageLicense: "CC BY-SA 2.0 France",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/fr/"
+      },
+      {
+        name: "Sudhir Hazareesingh",
+        field: "Memory · popular culture",
+        view: "Hazareesingh traces how Napoleon's image was reshaped in political memory after 1815, showing how later groups adapted the legend to their own needs.",
+        sourceTitle: "\"Memory and Political Imagination: The Legend of Napoleon Revisited\" (2004)",
+        sourceUrl: "https://doi.org/10.1093/fh/18.4.463",
+        sourceNote: "View summarized from the article, not a direct quotation.",
+        image: "assets/historians/sudhir-hazareesingh.jpg",
+        imageAlt: "Portrait of Sudhir Hazareesingh",
+        imageCredit: "Pamputt",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Sudhir_Hazareesingh_Forum_France_Culture_Histoire_2017.jpg",
+        imageLicense: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        name: "Adam Zamoyski",
+        field: "Biography · image and personality",
+        view: "Zamoyski's biography examines the man behind the public legend, using personal accounts to complicate a purely heroic portrait of Napoleon.",
+        sourceTitle: "Napoleon: A Life (UK title: Napoleon: The Man Behind the Myth, 2018)",
+        sourceUrl: "https://www.hachettebookgroup.com/titles/adam-zamoyski/napoleon/9780465055937/",
+        sourceNote: "View summarized from the book, not a direct quotation.",
+        image: "assets/historians/adam-zamoyski.jpg",
+        imageAlt: "Portrait of Adam Zamoyski",
+        imageCredit: "Zmf4",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Adam_Zamoyski.JPG",
+        imageLicense: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        name: "Andrew Roberts",
+        field: "Military biography",
+        view: "Roberts offers a comparatively admiring military biography, stressing Napoleon's strategic ability and reforms while tracing how expansionist ambition ended in catastrophe.",
+        sourceTitle: "Napoleon: A Life (2014)",
+        sourceUrl: "https://books.google.com/books?id=3JdPEAAAQBAJ",
+        sourceNote: "View summarized from the book, not a direct quotation.",
+        image: "assets/historians/andrew-roberts.jpg",
+        imageAlt: "Portrait of Andrew Roberts",
+        imageCredit: "Elekes Andor",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Andrew_Roberts-.jpg",
+        imageLicense: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        name: "Dominic Lieven",
+        field: "Coalition · Russian perspective",
+        view: "By centering Russia's war effort and coalition diplomacy, Lieven challenges a Napoleon-only story and shows that the allied powers' strategy and resources were decisive.",
+        sourceTitle: "Russia Against Napoleon (2009)",
+        sourceUrl: "https://www.penguinrandomhouse.com/books/295492/russia-against-napoleon-by-dominic-lieven/",
+        sourceNote: "View summarized from the book, not a direct quotation.",
+        image: "assets/historians/dominic-lieven.jpg",
+        imageAlt: "Portrait of Dominic Lieven",
+        imageCredit: "Крещенские Вечера",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Dominic_Lieven_at_Epiphany_Nights.jpg",
+        imageLicense: "CC BY 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/3.0/"
+      },
+      {
+        name: "Lynn Hunt",
+        field: "Political culture · contextual lens",
+        view: "Hunt shows how class, symbols, and political language shaped the Revolution. This is context rather than a Napoleon study: it helps explain the political culture Napoleon inherited and repurposed.",
+        sourceTitle: "Politics, Culture, and Class in the French Revolution (1984)",
+        sourceUrl: "https://www.ucpress.edu/books/politics-culture-and-class-in-the-french-revolution/paper",
+        sourceNote: "Contextual interpretation summarized from the book, not a direct quotation.",
+        image: "assets/historians/lynn-hunt.jpg",
+        imageAlt: "Portrait of Lynn Hunt",
+        imageCredit: "Photographer not identified",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Lynn_Hunt.jpg",
+        imageLicense: "CC0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+        name: "Mona Ozouf",
+        field: "Political ritual · contextual lens",
+        view: "Ozouf reads revolutionary festivals as experiments in building civic identity through ceremony and symbols. This contextual lens helps compare revolutionary ritual with later imperial pageantry.",
+        sourceTitle: "Festivals and the French Revolution (1988)",
+        sourceUrl: "https://www.penguinrandomhouse.ca/books/795039/festivals-and-the-french-revolution-by-mona-ozouf/9780674298842",
+        sourceNote: "Contextual interpretation summarized from the book, not a direct quotation.",
+        image: "assets/historians/mona-ozouf.jpg",
+        imageAlt: "Portrait of Mona Ozouf",
+        imageCredit: "Julien Morvan",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Mona_Ozouf_2014.jpg",
+        imageLicense: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        name: "Sophie Wahnich",
+        field: "Revolutionary violence · contextual lens",
+        view: "Wahnich asks how revolutionary violence was understood within the Revolution's own political ideals and emergency. This contextual lens complicates a simple story of Napoleon restoring order after chaos.",
+        sourceTitle: "\"Apocalypse and Fraternity-Terror,\" in The French Revolution in Theory (2022)",
+        sourceUrl: "https://doi.org/10.5771/9781786616197-63",
+        sourceNote: "Contextual interpretation summarized from the chapter, not a direct quotation.",
+        image: "assets/historians/sophie-wahnich.jpg",
+        imageAlt: "Portrait of Sophie Wahnich",
+        imageCredit: "Benjamin",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Sophie_Wahnich_2_(2015_photo;_cropped_2023).jpg",
+        imageLicense: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        name: "Simon Schama",
+        field: "Narrative history · revolutionary context",
+        view: "Schama foregrounds the Revolution's violence, social conflict, and contingency. In this account, Napoleon's rise grows out of an unsettled Revolution rather than a detached military takeover.",
+        sourceTitle: "Citizens: A Chronicle of the French Revolution (1989)",
+        sourceUrl: "https://www.penguinrandomhouse.com/books/161622/citizens-by-simon-schama/",
+        sourceNote: "Contextual interpretation summarized from the book, not a direct quotation.",
+        image: "assets/historians/simon-schama.jpg",
+        imageAlt: "Portrait of Simon Schama",
+        imageCredit: "Financial Times",
+        imagePage: "https://commons.wikimedia.org/wiki/File:Simon_Schama_FT_Business_Book_of_the_Year_2013.jpg",
+        imageLicense: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0/"
+      },
+      {
+        type: "question-bank",
+        field: "Question Bank",
+        name: "Review what you've explored."
+      }
+    ];
+
+    const questionBank = [
+      {
+        prompt: "Where was Napoleon born?",
+        options: ["Paris, France", "Ajaccio, Corsica", "Milan, Italy", "Brussels, Belgium"],
+        correctIndex: 1
+      },
+      {
+        prompt: "What did the 1803 franc germinal standard define?",
+        options: ["A fixed silver-and-gold value for the franc", "A single paper currency for all Europe", "A tax on British imports only", "A new system of military pensions"],
+        correctIndex: 0
+      },
+      {
+        prompt: "When was the Bank of France founded?",
+        options: ["1793", "1799", "1800", "1807"],
+        correctIndex: 2
+      },
+      {
+        prompt: "What was the Continental System intended to do?",
+        options: ["End conscription across the Empire", "Keep British goods out of ports under French influence", "Create a single European parliament", "Replace silver coins with paper money"],
+        correctIndex: 1
+      },
+      {
+        prompt: "Which measure did Britain use in response to Napoleon's trade restrictions?",
+        options: ["The Organic Articles", "The Berlin Decree", "The Orders in Council", "The Concordat"],
+        correctIndex: 2
+      },
+      {
+        prompt: "Who proclaimed the levée en masse in 1793?",
+        options: ["Napoleon as emperor", "The French revolutionary government", "The British Parliament", "Pope Pius VII"],
+        correctIndex: 1
+      },
+      {
+        prompt: "What did the Grande Armée bulletins mainly provide?",
+        options: ["Official accounts framing military campaigns", "Independent reports by foreign journalists", "Instructions for collecting church tithes", "Lists of civilian property taxes"],
+        correctIndex: 0
+      },
+      {
+        prompt: "What did the Concordat of 1801 do?",
+        options: ["Made Catholicism the state religion", "Restored relations with the Catholic Church under state oversight", "Ended all public religious worship", "Created the Bank of France"],
+        correctIndex: 1
+      },
+      {
+        prompt: "Which battle in 1813 was also called the Battle of Nations?",
+        options: ["Austerlitz", "Trafalgar", "Leipzig", "Waterloo"],
+        correctIndex: 2
+      },
+      {
+        prompt: "Which historian in the final section centers Russia's role in the wars against Napoleon?",
+        options: ["Lynn Hunt", "Mona Ozouf", "Dominic Lieven", "Simon Schama"],
+        correctIndex: 2
+      }
+    ];
+    const questionBankSlideCount = questionBank.length + 1;
+
+    const landing = document.getElementById("landing");
+    const archive = document.getElementById("archive");
+    const slideWrap = document.getElementById("slide-wrap");
+    const openButton = document.getElementById("open-vault");
+    const exitButton = document.getElementById("exit-vault");
+    const previousButton = document.getElementById("previous-slide");
+    const nextButton = document.getElementById("next-slide");
+    const slideCount = document.getElementById("slide-count");
+    const archiveTitle = document.getElementById("archive-title");
+    const archiveFooter = document.getElementById("archive-footer");
+    const progressFill = document.getElementById("progress-fill");
+    const progressTrack = document.querySelector(".progress-track");
+    const economyPanel = document.getElementById("economy-panel");
+    const economySlideWrap = document.getElementById("economy-slide-wrap");
+    const economyCount = document.getElementById("economy-count");
+    const economyProgress = document.getElementById("economy-progress");
+    const economyProgressFill = document.getElementById("economy-progress-fill");
+    const previousEconomyButton = document.getElementById("previous-economy-slide");
+    const nextEconomyButton = document.getElementById("next-economy-slide");
+    const backToJewelsButton = document.getElementById("back-to-jewels");
+    const battlePanel = document.getElementById("battle-panel");
+    const battleSlideWrap = document.getElementById("battle-slide-wrap");
+    const battleCount = document.getElementById("battle-count");
+    const battleProgress = document.getElementById("battle-progress");
+    const battleProgressFill = document.getElementById("battle-progress-fill");
+    const previousBattleButton = document.getElementById("previous-battle-slide");
+    const nextBattleButton = document.getElementById("next-battle-slide");
+    const backToGlobeButton = document.getElementById("back-to-globe");
+    const campaignPanel = document.getElementById("campaign-panel");
+    const campaignSlideWrap = document.getElementById("campaign-slide-wrap");
+    const campaignCount = document.getElementById("campaign-count");
+    const campaignProgress = document.getElementById("campaign-progress");
+    const campaignProgressFill = document.getElementById("campaign-progress-fill");
+    const previousCampaignButton = document.getElementById("previous-campaign-slide");
+    const nextCampaignButton = document.getElementById("next-campaign-slide");
+    const backToCannonButton = document.getElementById("back-to-cannon");
+    const reformPanel = document.getElementById("reform-panel");
+    const reformSlideWrap = document.getElementById("reform-slide-wrap");
+    const reformCount = document.getElementById("reform-count");
+    const reformProgress = document.getElementById("reform-progress");
+    const reformProgressFill = document.getElementById("reform-progress-fill");
+    const previousReformButton = document.getElementById("previous-reform-slide");
+    const nextReformButton = document.getElementById("next-reform-slide");
+    const backToScalesButton = document.getElementById("back-to-scales");
+    const propagandaPanel = document.getElementById("propaganda-panel");
+    const propagandaSlideWrap = document.getElementById("propaganda-slide-wrap");
+    const propagandaCount = document.getElementById("propaganda-count");
+    const propagandaProgress = document.getElementById("propaganda-progress");
+    const propagandaProgressFill = document.getElementById("propaganda-progress-fill");
+    const previousPropagandaButton = document.getElementById("previous-propaganda-slide");
+    const nextPropagandaButton = document.getElementById("next-propaganda-slide");
+    const backToPosterButton = document.getElementById("back-to-poster");
+    const religionPanel = document.getElementById("religion-panel");
+    const religionSlideWrap = document.getElementById("religion-slide-wrap");
+    const religionCount = document.getElementById("religion-count");
+    const religionProgress = document.getElementById("religion-progress");
+    const religionProgressFill = document.getElementById("religion-progress-fill");
+    const previousReligionButton = document.getElementById("previous-religion-slide");
+    const nextReligionButton = document.getElementById("next-religion-slide");
+    const backToCrossButton = document.getElementById("back-to-cross");
+    const historiographyPanel = document.getElementById("historiography-panel");
+    const historiographySlideWrap = document.getElementById("historiography-slide-wrap");
+    const historiographyCount = document.getElementById("historiography-count");
+    const historiographyProgress = document.getElementById("historiography-progress");
+    const historiographyProgressFill = document.getElementById("historiography-progress-fill");
+    const previousHistoriographyButton = document.getElementById("previous-historiography-slide");
+    const nextHistoriographyButton = document.getElementById("next-historiography-slide");
+    const backToBookshelfButton = document.getElementById("back-to-bookshelf");
+    const questionBankPanel = document.getElementById("question-bank-panel");
+    const questionBankSlideWrap = document.getElementById("question-bank-slide-wrap");
+    const questionBankCount = document.getElementById("question-bank-count");
+    const questionBankProgress = document.getElementById("question-bank-progress");
+    const questionBankProgressFill = document.getElementById("question-bank-progress-fill");
+    const previousQuestionButton = document.getElementById("previous-question");
+    const nextQuestionButton = document.getElementById("next-question");
+    const backToHistoriographyButton = document.getElementById("back-to-historiography");
+    const contactPanel = document.getElementById("contact-panel");
+    const backToQuestionBankButton = document.getElementById("back-to-question-bank");
+    const contactForm = document.getElementById("contact-form");
+    const cannonShotOverlay = document.getElementById("cannon-shot-overlay");
+    let activeSlide = 0;
+    let activeEconomySlide = 0;
+    let activeBattleSlide = 0;
+    let activeCampaignSlide = 0;
+    let activeReformSlide = 0;
+    let activePropagandaSlide = 0;
+    let activeReligionSlide = 0;
+    let activeHistoriographySlide = 0;
+    let activeQuestion = 0;
+    const questionAnswers = Array(questionBank.length).fill(null);
+    const questionSolved = Array(questionBank.length).fill(false);
+    let archiveTimer;
+    let economyTimer;
+    let battleTimer;
+    let campaignTimer;
+    let reformTimer;
+    let propagandaTimer;
+    let religionTimer;
+    let historiographyTimer;
+    let questionBankTimer;
+    let contactTimer;
+    let cannonResetTimer;
+
+    function renderSlide() {
+      const slide = slides[activeSlide];
+      const number = String(activeSlide + 1).padStart(2, "0");
+      const total = String(slides.length).padStart(2, "0");
+      slideWrap.innerHTML = `
+        <article class="slide">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2>${slide.title}</h2>
+            <div class="slide-copy">${slide.content}</div>
+          </div>
+          ${slide.visual}
+        </article>`;
+      slideCount.textContent = `${number} / ${total}`;
+      archiveTitle.textContent = `The life & legacy · ${number} / ${total}`;
+      progressFill.style.width = `${((activeSlide + 1) / slides.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(activeSlide + 1));
+      previousButton.disabled = activeSlide === 0;
+      nextButton.disabled = activeSlide === slides.length - 1;
+    }
+
+    function renderEconomySlide() {
+      const slide = economySlides[activeEconomySlide];
+      const number = String(activeEconomySlide + 1).padStart(2, "0");
+      const total = String(economySlides.length).padStart(2, "0");
+      economySlideWrap.innerHTML = `
+        <article class="economy-slide">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="economy-copy">${slide.content}</div>
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      economyCount.textContent = `${number} / ${total}`;
+      economyProgressFill.style.width = `${((activeEconomySlide + 1) / economySlides.length) * 100}%`;
+      economyProgress.setAttribute("aria-valuenow", String(activeEconomySlide + 1));
+      previousEconomyButton.disabled = activeEconomySlide === 0;
+      nextEconomyButton.disabled = activeEconomySlide === economySlides.length - 1;
+    }
+
+    function moveEconomySlide(direction) {
+      const next = activeEconomySlide + direction;
+      if (next < 0 || next >= economySlides.length) return;
+      activeEconomySlide = next;
+      renderEconomySlide();
+    }
+
+    function renderBattleSlide() {
+      const slide = battleSlides[activeBattleSlide];
+      const number = String(activeBattleSlide + 1).padStart(2, "0");
+      const total = String(battleSlides.length).padStart(2, "0");
+      const highlights = slide.highlights
+        ? `<div class="battle-highlights">${slide.highlights.map((item) => `<article class="battle-highlight"><h3>${item.title}</h3><p>${item.detail}</p></article>`).join("")}</div>`
+        : "";
+      battleSlideWrap.innerHTML = `
+        <article class="battle-slide${slide.visual ? " battle-slide--cannon" : ""}">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="battle-copy">${slide.content}</div>
+            ${highlights}
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      battleCount.textContent = `${number} / ${total}`;
+      battleProgressFill.style.width = `${((activeBattleSlide + 1) / battleSlides.length) * 100}%`;
+      battleProgress.setAttribute("aria-valuenow", String(activeBattleSlide + 1));
+      previousBattleButton.disabled = activeBattleSlide === 0;
+      nextBattleButton.disabled = activeBattleSlide === battleSlides.length - 1;
+    }
+
+    function renderCampaignSlide() {
+      const slide = militaryCampaignSlides[activeCampaignSlide];
+      const number = String(activeCampaignSlide + 1).padStart(2, "0");
+      const total = String(militaryCampaignSlides.length).padStart(2, "0");
+      campaignSlideWrap.innerHTML = `
+        <article class="campaign-slide${slide.visual ? " campaign-slide--scale" : ""}">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="campaign-copy">${slide.content}</div>
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      campaignCount.textContent = `${number} / ${total}`;
+      campaignProgressFill.style.width = `${((activeCampaignSlide + 1) / militaryCampaignSlides.length) * 100}%`;
+      campaignProgress.setAttribute("aria-valuenow", String(activeCampaignSlide + 1));
+      previousCampaignButton.disabled = activeCampaignSlide === 0;
+      nextCampaignButton.disabled = activeCampaignSlide === militaryCampaignSlides.length - 1;
+    }
+
+    function renderReformSlide() {
+      const slide = domesticReformSlides[activeReformSlide];
+      const number = String(activeReformSlide + 1).padStart(2, "0");
+      const total = String(domesticReformSlides.length).padStart(2, "0");
+      reformSlideWrap.innerHTML = `
+        <article class="reform-slide${slide.visual ? " reform-slide--poster" : ""}">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="reform-copy">${slide.content}</div>
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      reformCount.textContent = `${number} / ${total}`;
+      reformProgressFill.style.width = `${((activeReformSlide + 1) / domesticReformSlides.length) * 100}%`;
+      reformProgress.setAttribute("aria-valuenow", String(activeReformSlide + 1));
+      previousReformButton.disabled = activeReformSlide === 0;
+      nextReformButton.disabled = activeReformSlide === domesticReformSlides.length - 1;
+    }
+
+    function renderPropagandaSlide() {
+      const slide = propagandaSlides[activePropagandaSlide];
+      const number = String(activePropagandaSlide + 1).padStart(2, "0");
+      const total = String(propagandaSlides.length).padStart(2, "0");
+      propagandaSlideWrap.innerHTML = `
+        <article class="propaganda-slide${slide.visual ? " propaganda-slide--cross" : ""}">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="propaganda-copy">${slide.content}</div>
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      propagandaCount.textContent = `${number} / ${total}`;
+      propagandaProgressFill.style.width = `${((activePropagandaSlide + 1) / propagandaSlides.length) * 100}%`;
+      propagandaProgress.setAttribute("aria-valuenow", String(activePropagandaSlide + 1));
+      previousPropagandaButton.disabled = activePropagandaSlide === 0;
+      nextPropagandaButton.disabled = activePropagandaSlide === propagandaSlides.length - 1;
+    }
+
+    function renderReligionSlide() {
+      const slide = religionSlides[activeReligionSlide];
+      const number = String(activeReligionSlide + 1).padStart(2, "0");
+      const total = String(religionSlides.length).padStart(2, "0");
+      religionSlideWrap.innerHTML = `
+        <article class="religion-slide${slide.visual ? " religion-slide--bookshelf" : ""}">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 tabindex="-1">${slide.title}</h2>
+            <div class="religion-copy">${slide.content}</div>
+          </div>
+          ${slide.visual || `<aside class="economy-stat" aria-label="${slide.statLabel}: ${slide.stat}">
+            <span class="economy-stat-label">${slide.statLabel}</span>
+            <div class="economy-stat-value">${slide.stat}</div>
+            <p class="economy-stat-note">${slide.statNote}</p>
+          </aside>`}
+        </article>`;
+      religionSlideWrap.scrollTop = 0;
+      religionCount.textContent = `${number} / ${total}`;
+      religionProgressFill.style.width = `${((activeReligionSlide + 1) / religionSlides.length) * 100}%`;
+      religionProgress.setAttribute("aria-valuenow", String(activeReligionSlide + 1));
+      previousReligionButton.disabled = activeReligionSlide === 0;
+      nextReligionButton.disabled = activeReligionSlide === religionSlides.length - 1;
+    }
+
+    function renderHistoriographySlide() {
+      const slide = historiographySlides[activeHistoriographySlide];
+      const number = String(activeHistoriographySlide + 1).padStart(2, "0");
+      const total = String(historiographySlides.length).padStart(2, "0");
+      if (slide.type === "question-bank") {
+        historiographySlideWrap.innerHTML = `
+          <article class="historiography-slide">
+            <div>
+              <div class="slide-kicker">${number} · ${slide.field}</div>
+              <h2 tabindex="-1">${slide.name}</h2>
+              <p class="historiography-copy">Open the Question Bank for ten quick checks on the people, policies, battles, and ideas in this archive.</p>
+            </div>
+            <div class="checklist-card">
+              <button class="checklist-button" id="open-question-bank" type="button" aria-label="Click to view the Question Bank">
+                <svg class="checklist-art" viewBox="0 0 360 270" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="checklist-paper" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#f2e7cb"/>
+                      <stop offset="1" stop-color="#c5b28a"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="91" y="29" width="178" height="211" rx="9" fill="url(#checklist-paper)" stroke="#d3a85e" stroke-width="2"/>
+                  <rect x="142" y="25" width="76" height="20" rx="6" fill="#b28a4b" stroke="#f0cb83" stroke-width="2"/>
+                  <g fill="none" stroke="#77694f" stroke-width="2" opacity=".58">
+                    <rect x="108" y="58" width="34" height="34" rx="3"/>
+                    <rect x="108" y="111" width="34" height="34" rx="3"/>
+                    <rect x="108" y="164" width="34" height="34" rx="3"/>
+                    <path d="M160 69h83m-83 12h61M160 122h83m-83 12h61M160 175h83m-83 12h61"/>
+                  </g>
+                  <path class="checklist-tick" style="--tick-delay:.35s" d="m114 75 8 8 17-19"/>
+                  <path class="checklist-tick" style="--tick-delay:.8s" d="m114 128 8 8 17-19"/>
+                  <path class="checklist-tick" style="--tick-delay:1.2s" d="m114 181 8 8 17-19"/>
+                  <g class="checklist-pen" fill="#4a3c2a" stroke="#2b241c" stroke-width="1">
+                    <path d="m286 11 13 13-54 57-18 9 8-20z"/>
+                    <path d="m235 70-8 20 18-9z" fill="#d3a85e"/>
+                    <path d="m286 11 13 13 5-9-9-9z" fill="#a84638"/>
+                  </g>
+                </svg>
+                <span class="checklist-prompt">Click to view the Question Bank</span>
+              </button>
+            </div>
+          </article>`;
+      } else {
+        historiographySlideWrap.innerHTML = `
+          <article class="historiography-slide">
+            <div>
+              <div class="slide-kicker">${number} · ${slide.field}</div>
+              <h2 tabindex="-1">${slide.name}</h2>
+              <div class="historiography-copy">
+                <p>${slide.view}</p>
+                <div class="historiography-source">
+                  <span class="historiography-source-label">View summarized from</span>
+                  <p><a href="${slide.sourceUrl}" target="_blank" rel="noopener noreferrer">${slide.sourceTitle}</a></p>
+                  <p class="historiography-source-note">${slide.sourceNote}</p>
+                </div>
+              </div>
+            </div>
+            <figure class="historian-portrait">
+              <img src="${slide.image}" alt="${slide.imageAlt}" loading="lazy" decoding="async">
+              <figcaption>
+                Photo: <a href="${slide.imagePage}" target="_blank" rel="noopener noreferrer">${slide.imageCredit} · Wikimedia Commons</a>
+                · <a href="${slide.licenseUrl}" target="_blank" rel="noopener noreferrer">${slide.imageLicense}</a>
+              </figcaption>
+            </figure>
+          </article>`;
+      }
+      historiographySlideWrap.scrollTop = 0;
+      historiographyCount.textContent = `${number} / ${total}`;
+      historiographyProgressFill.style.width = `${((activeHistoriographySlide + 1) / historiographySlides.length) * 100}%`;
+      historiographyProgress.setAttribute("aria-valuenow", String(activeHistoriographySlide + 1));
+      previousHistoriographyButton.disabled = activeHistoriographySlide === 0;
+      nextHistoriographyButton.disabled = activeHistoriographySlide === historiographySlides.length - 1;
+    }
+
+    function renderQuestionBankSlide() {
+      const number = String(activeQuestion + 1).padStart(2, "0");
+      if (activeQuestion === questionBank.length) {
+        questionBankSlideWrap.innerHTML = `
+          <article class="question-slide">
+            <div class="slide-kicker">11 · Your archivist</div>
+            <h2 tabindex="-1">Help the archive grow.</h2>
+            <p class="question-prompt">Have a question, correction, or addition to share? Get in touch with the student curator.</p>
+            <div class="curator-card">
+              <button class="curator-button" id="open-contact-form" type="button" aria-label="Click to get in touch">
+                <svg class="curator-art" viewBox="0 0 360 270" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="curator-coat" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#f0cb83"/>
+                      <stop offset="1" stop-color="#9d7642"/>
+                    </linearGradient>
+                    <radialGradient id="curator-glow">
+                      <stop offset="0" stop-color="#f0cb83" stop-opacity=".24"/>
+                      <stop offset="1" stop-color="#f0cb83" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="180" cy="142" r="118" fill="url(#curator-glow)"/>
+                  <circle cx="180" cy="83" r="31" fill="#d3a85e"/>
+                  <path d="M149 129c-23 5-36 20-36 48v42h134v-42c0-28-13-43-36-48l-19 25h-24z" fill="url(#curator-coat)" stroke="#f0cb83" stroke-width="2"/>
+                  <path d="M118 157c-14 5-22 15-28 29l-14 32 17 8 21-30 15-18m115-21c13 3 21 10 27 21l8 13-15 12-17-19-20-9" fill="none" stroke="#d3a85e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                  <g class="curator-hat">
+                    <path d="M139 60h82l-5-40h-72z" fill="#29251f" stroke="#d3a85e" stroke-width="2"/>
+                    <ellipse cx="180" cy="60" rx="49" ry="9" fill="#3c342a" stroke="#f0cb83" stroke-width="2"/>
+                    <path d="M144 48h73v8h-73z" fill="#9d7642"/>
+                    <ellipse cx="180" cy="20" rx="36" ry="7" fill="#514433" stroke="#d3a85e" stroke-width="2"/>
+                  </g>
+                  <g class="curator-magnifier" fill="none" stroke="#f0cb83" stroke-linecap="round">
+                    <circle cx="248" cy="145" r="22" stroke-width="6"/>
+                    <circle cx="248" cy="145" r="15" stroke="#fff1d2" stroke-opacity=".55" stroke-width="1.5"/>
+                    <path d="m264 162 19 20" stroke-width="9"/>
+                  </g>
+                </svg>
+                <span class="curator-prompt">Click to get in touch</span>
+              </button>
+            </div>
+          </article>`;
+      } else {
+        const question = questionBank[activeQuestion];
+        const selectedIndex = questionAnswers[activeQuestion];
+        const solved = questionSolved[activeQuestion];
+        const feedback = selectedIndex === null
+          ? "Choose the best answer."
+          : solved
+            ? "Correct. Move on when you're ready."
+            : "Not quite. Select another answer to retry.";
+        const feedbackClass = selectedIndex === null ? "" : solved ? " is-correct" : " is-incorrect";
+
+        questionBankSlideWrap.innerHTML = `
+          <article class="question-slide">
+            <div class="slide-kicker">${number} · Question Bank</div>
+            <h2 tabindex="-1">Question ${number}</h2>
+            <p class="question-prompt"><span class="question-bullet" aria-hidden="true">•</span><span>${question.prompt}</span></p>
+            <div class="question-answer-grid" role="group" aria-label="Answer choices">
+              ${question.options.map((option, index) => {
+                const isSelected = selectedIndex === index;
+                const answerClass = isSelected ? (solved ? " is-correct" : " is-incorrect") : "";
+                return `<button class="question-answer${answerClass}" type="button" data-answer-index="${index}" aria-pressed="${isSelected}"${solved ? " disabled" : ""}>${option}</button>`;
+              }).join("")}
+            </div>
+            <p class="question-feedback${feedbackClass}" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">${feedback}</p>
+          </article>`;
+      }
+      questionBankSlideWrap.scrollTop = 0;
+      questionBankCount.textContent = `${number} / ${String(questionBankSlideCount).padStart(2, "0")}`;
+      questionBankProgressFill.style.width = `${((activeQuestion + 1) / questionBankSlideCount) * 100}%`;
+      questionBankProgress.setAttribute("aria-valuenow", String(activeQuestion + 1));
+      previousQuestionButton.disabled = activeQuestion === 0;
+      nextQuestionButton.disabled = activeQuestion === questionBankSlideCount - 1;
+    }
+
+    function moveQuestion(direction) {
+      const next = activeQuestion + direction;
+      if (next < 0 || next >= questionBankSlideCount) return;
+      resetCuratorButton();
+      activeQuestion = next;
+      renderQuestionBankSlide();
+      questionBankSlideWrap.querySelector("h2").focus();
+    }
+
+    function selectQuestionAnswer(index) {
+      if (activeQuestion >= questionBank.length || !Number.isInteger(index) || index < 0 || index >= questionBank[activeQuestion].options.length || questionSolved[activeQuestion]) return;
+      questionAnswers[activeQuestion] = index;
+      questionSolved[activeQuestion] = index === questionBank[activeQuestion].correctIndex;
+      renderQuestionBankSlide();
+      if (questionSolved[activeQuestion]) {
+        questionBankSlideWrap.querySelector(".question-feedback").focus();
+      } else {
+        questionBankSlideWrap.querySelector(`[data-answer-index="${index}"]`).focus();
+      }
+    }
+
+    function moveBattleSlide(direction) {
+      const next = activeBattleSlide + direction;
+      if (next < 0 || next >= battleSlides.length) return;
+      activeBattleSlide = next;
+      renderBattleSlide();
+    }
+
+    function moveCampaignSlide(direction) {
+      const next = activeCampaignSlide + direction;
+      if (next < 0 || next >= militaryCampaignSlides.length) return;
+      activeCampaignSlide = next;
+      renderCampaignSlide();
+    }
+
+    function moveReformSlide(direction) {
+      const next = activeReformSlide + direction;
+      if (next < 0 || next >= domesticReformSlides.length) return;
+      activeReformSlide = next;
+      renderReformSlide();
+    }
+
+    function movePropagandaSlide(direction) {
+      const next = activePropagandaSlide + direction;
+      if (next < 0 || next >= propagandaSlides.length) return;
+      resetAscension();
+      activePropagandaSlide = next;
+      renderPropagandaSlide();
+    }
+
+    function moveReligionSlide(direction) {
+      const next = activeReligionSlide + direction;
+      if (next < 0 || next >= religionSlides.length) return;
+      resetBookshelf();
+      activeReligionSlide = next;
+      renderReligionSlide();
+    }
+
+    function moveHistoriographySlide(direction) {
+      const next = activeHistoriographySlide + direction;
+      if (next < 0 || next >= historiographySlides.length) return;
+      resetQuestionBankButton();
+      activeHistoriographySlide = next;
+      renderHistoriographySlide();
+    }
+
+    function openEconomySection() {
+      slideWrap.hidden = true;
+      archiveFooter.hidden = true;
+      archiveTitle.textContent = "Treasury dossier · Economic policy";
+      activeEconomySlide = 0;
+      renderEconomySlide();
+      economyPanel.hidden = false;
+      economyPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        economyPanel.classList.add("is-visible");
+        economySlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openBattleSection() {
+      economyPanel.classList.remove("is-visible");
+      economyPanel.setAttribute("aria-hidden", "true");
+      economyPanel.hidden = true;
+      archiveTitle.textContent = "Alliances & rivalries · Decisive battles";
+      activeBattleSlide = 0;
+      renderBattleSlide();
+      battlePanel.hidden = false;
+      battlePanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        battlePanel.classList.add("is-visible");
+        battleSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openCampaignSection() {
+      battlePanel.classList.remove("is-visible");
+      battlePanel.setAttribute("aria-hidden", "true");
+      battlePanel.hidden = true;
+      archiveTitle.textContent = "Military campaigns · 1796–1815";
+      activeCampaignSlide = 0;
+      renderCampaignSlide();
+      campaignPanel.hidden = false;
+      campaignPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        campaignPanel.classList.add("is-visible");
+        campaignSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openReformSection() {
+      campaignPanel.classList.remove("is-visible");
+      campaignPanel.setAttribute("aria-hidden", "true");
+      campaignPanel.hidden = true;
+      archiveTitle.textContent = "Domestic reforms · France at home";
+      activeReformSlide = 0;
+      renderReformSlide();
+      reformPanel.hidden = false;
+      reformPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        reformPanel.classList.add("is-visible");
+        reformSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openPropagandaSection() {
+      reformPanel.classList.remove("is-visible");
+      reformPanel.setAttribute("aria-hidden", "true");
+      reformPanel.hidden = true;
+      archiveTitle.textContent = "Propaganda dossier · Image & power";
+      activePropagandaSlide = 0;
+      renderPropagandaSlide();
+      propagandaPanel.hidden = false;
+      propagandaPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        propagandaPanel.classList.add("is-visible");
+        propagandaSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openReligionSection() {
+      propagandaPanel.classList.remove("is-visible");
+      propagandaPanel.setAttribute("aria-hidden", "true");
+      propagandaPanel.hidden = true;
+      archiveTitle.textContent = "Religion dossier · Faith & power";
+      activeReligionSlide = 0;
+      renderReligionSlide();
+      religionPanel.hidden = false;
+      religionPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        religionPanel.classList.add("is-visible");
+        religionSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openHistoriographySection() {
+      religionPanel.classList.remove("is-visible");
+      religionPanel.setAttribute("aria-hidden", "true");
+      religionPanel.hidden = true;
+      archiveTitle.textContent = "Historiography · Ten perspectives & review";
+      activeHistoriographySlide = 0;
+      renderHistoriographySlide();
+      historiographyPanel.hidden = false;
+      historiographyPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        historiographyPanel.classList.add("is-visible");
+        historiographySlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openQuestionBankSection() {
+      historiographyPanel.classList.remove("is-visible");
+      historiographyPanel.setAttribute("aria-hidden", "true");
+      historiographyPanel.hidden = true;
+      archiveTitle.textContent = "Question Bank · Test your archive knowledge";
+      activeQuestion = 0;
+      renderQuestionBankSlide();
+      questionBankPanel.hidden = false;
+      questionBankPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        questionBankPanel.classList.add("is-visible");
+        questionBankSlideWrap.querySelector("h2").focus();
+      });
+    }
+
+    function openContactSection() {
+      questionBankPanel.classList.remove("is-visible");
+      questionBankPanel.setAttribute("aria-hidden", "true");
+      questionBankPanel.hidden = true;
+      archiveTitle.textContent = "The archive · Add your voice";
+      contactPanel.hidden = false;
+      contactPanel.setAttribute("aria-hidden", "false");
+      window.requestAnimationFrame(() => {
+        contactPanel.classList.add("is-visible");
+        contactPanel.querySelector("h2").focus();
+      });
+    }
+
+    function resetCannonShot() {
+      window.clearTimeout(cannonResetTimer);
+      cannonShotOverlay.classList.remove("is-firing");
+      cannonShotOverlay.hidden = true;
+      cannonShotOverlay.style.removeProperty("--cannon-origin-x");
+      cannonShotOverlay.style.removeProperty("--cannon-origin-y");
+      const cannonButton = document.getElementById("light-cannon");
+      if (cannonButton) {
+        cannonButton.disabled = false;
+        cannonButton.classList.remove("is-igniting");
+      }
+    }
+
+    function resetBalanceScale() {
+      const scaleButton = document.getElementById("check-france-balance");
+      if (scaleButton) {
+        scaleButton.disabled = false;
+        scaleButton.classList.remove("is-weighing");
+      }
+    }
+
+    function resetPosterReveal() {
+      const posterButton = document.getElementById("reveal-propaganda");
+      if (!posterButton) return;
+      posterButton.disabled = false;
+      posterButton.classList.remove("is-revealing");
+      posterButton.setAttribute("aria-expanded", "false");
+      posterButton.setAttribute("aria-label", "Click the poster to reveal its information");
+      posterButton.querySelector(".poster-reveal").setAttribute("aria-hidden", "true");
+    }
+
+    function resetAscension() {
+      window.clearTimeout(religionTimer);
+      const crossButton = document.getElementById("open-religion");
+      if (!crossButton) return;
+      crossButton.disabled = false;
+      crossButton.classList.remove("is-ascending");
+      crossButton.setAttribute("aria-expanded", "false");
+    }
+
+    function resetBookshelf() {
+      window.clearTimeout(historiographyTimer);
+      const bookshelfButton = document.getElementById("open-historiography");
+      if (!bookshelfButton) return;
+      bookshelfButton.disabled = false;
+      bookshelfButton.classList.remove("is-spilling");
+      bookshelfButton.setAttribute("aria-expanded", "false");
+    }
+
+    function resetQuestionBankButton() {
+      window.clearTimeout(questionBankTimer);
+      const questionButton = document.getElementById("open-question-bank");
+      if (!questionButton) return;
+      questionButton.disabled = false;
+      questionButton.classList.remove("is-checking");
+    }
+
+    function resetCuratorButton() {
+      window.clearTimeout(contactTimer);
+      const curatorButton = document.getElementById("open-contact-form");
+      if (!curatorButton) return;
+      curatorButton.disabled = false;
+      curatorButton.classList.remove("is-opening-contact");
+    }
+
+    function closeEconomySection(restoreFocus = true) {
+      window.clearTimeout(economyTimer);
+      window.clearTimeout(battleTimer);
+      window.clearTimeout(campaignTimer);
+      window.clearTimeout(reformTimer);
+      window.clearTimeout(propagandaTimer);
+      resetAscension();
+      resetCannonShot();
+      resetBalanceScale();
+      resetPosterReveal();
+      economyPanel.classList.remove("is-visible");
+      economyPanel.setAttribute("aria-hidden", "true");
+      economyPanel.hidden = true;
+      archiveFooter.hidden = false;
+      slideWrap.hidden = false;
+      archiveTitle.textContent = `The life & legacy · ${String(activeSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      const treasureButton = document.getElementById("investigate-treasure");
+      if (treasureButton) {
+        treasureButton.disabled = false;
+        treasureButton.classList.remove("is-splitting");
+        if (restoreFocus) treasureButton.focus();
+      }
+      const globeButton = document.getElementById("discover-rivalries");
+      if (globeButton) {
+        globeButton.disabled = false;
+        globeButton.classList.remove("is-opening");
+      }
+    }
+
+    function closeBattleSection(restoreFocus = true) {
+      window.clearTimeout(battleTimer);
+      window.clearTimeout(campaignTimer);
+      window.clearTimeout(reformTimer);
+      window.clearTimeout(propagandaTimer);
+      resetAscension();
+      resetCannonShot();
+      resetBalanceScale();
+      resetPosterReveal();
+      if (battlePanel.hidden) return;
+      battlePanel.classList.remove("is-visible");
+      battlePanel.setAttribute("aria-hidden", "true");
+      battlePanel.hidden = true;
+      economyPanel.hidden = false;
+      economyPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Treasury dossier · Economic policy";
+      const globeButton = document.getElementById("discover-rivalries");
+      if (globeButton) {
+        globeButton.disabled = false;
+        globeButton.classList.remove("is-opening");
+      }
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (economyPanel.hidden) return;
+          economyPanel.classList.add("is-visible");
+          if (globeButton) globeButton.focus();
+        });
+      } else {
+        economyPanel.classList.add("is-visible");
+      }
+    }
+
+    function closeCampaignSection(restoreFocus = true) {
+      window.clearTimeout(campaignTimer);
+      window.clearTimeout(reformTimer);
+      window.clearTimeout(propagandaTimer);
+      resetAscension();
+      resetCannonShot();
+      resetBalanceScale();
+      resetPosterReveal();
+      if (campaignPanel.hidden) return;
+      campaignPanel.classList.remove("is-visible");
+      campaignPanel.setAttribute("aria-hidden", "true");
+      campaignPanel.hidden = true;
+      activeBattleSlide = battleSlides.length - 1;
+      renderBattleSlide();
+      battlePanel.hidden = false;
+      battlePanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Alliances & rivalries · Decisive battles";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (battlePanel.hidden) return;
+          battlePanel.classList.add("is-visible");
+          document.getElementById("light-cannon").focus();
+        });
+      } else {
+        battlePanel.classList.add("is-visible");
+      }
+    }
+
+    function closeReformSection(restoreFocus = true) {
+      window.clearTimeout(reformTimer);
+      window.clearTimeout(propagandaTimer);
+      resetAscension();
+      resetBalanceScale();
+      resetPosterReveal();
+      if (reformPanel.hidden) return;
+      reformPanel.classList.remove("is-visible");
+      reformPanel.setAttribute("aria-hidden", "true");
+      reformPanel.hidden = true;
+      activeCampaignSlide = militaryCampaignSlides.length - 1;
+      renderCampaignSlide();
+      campaignPanel.hidden = false;
+      campaignPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Military campaigns · 1796–1815";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (campaignPanel.hidden) return;
+          campaignPanel.classList.add("is-visible");
+          document.getElementById("check-france-balance").focus();
+        });
+      } else {
+        campaignPanel.classList.add("is-visible");
+      }
+    }
+
+    function closePropagandaSection(restoreFocus = true) {
+      window.clearTimeout(propagandaTimer);
+      resetAscension();
+      resetPosterReveal();
+      if (propagandaPanel.hidden) return;
+      propagandaPanel.classList.remove("is-visible");
+      propagandaPanel.setAttribute("aria-hidden", "true");
+      propagandaPanel.hidden = true;
+      activeReformSlide = domesticReformSlides.length - 1;
+      renderReformSlide();
+      reformPanel.hidden = false;
+      reformPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Domestic reforms · France at home";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (reformPanel.hidden) return;
+          reformPanel.classList.add("is-visible");
+          document.getElementById("reveal-propaganda").focus();
+        });
+      } else {
+        reformPanel.classList.add("is-visible");
+      }
+    }
+
+    function closeReligionSection(restoreFocus = true) {
+      resetAscension();
+      resetBookshelf();
+      if (religionPanel.hidden) return;
+      religionPanel.classList.remove("is-visible");
+      religionPanel.setAttribute("aria-hidden", "true");
+      religionPanel.hidden = true;
+      activePropagandaSlide = propagandaSlides.length - 1;
+      renderPropagandaSlide();
+      propagandaPanel.hidden = false;
+      propagandaPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Propaganda dossier · Image & power";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (propagandaPanel.hidden) return;
+          propagandaPanel.classList.add("is-visible");
+          document.getElementById("open-religion").focus();
+        });
+      } else {
+        propagandaPanel.classList.add("is-visible");
+      }
+    }
+
+    function closeHistoriographySection(restoreFocus = true) {
+      resetBookshelf();
+      resetQuestionBankButton();
+      if (historiographyPanel.hidden) return;
+      historiographyPanel.classList.remove("is-visible");
+      historiographyPanel.setAttribute("aria-hidden", "true");
+      historiographyPanel.hidden = true;
+      activeReligionSlide = religionSlides.length - 1;
+      renderReligionSlide();
+      religionPanel.hidden = false;
+      religionPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Religion dossier · Faith & power";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (religionPanel.hidden) return;
+          religionPanel.classList.add("is-visible");
+          document.getElementById("open-historiography").focus();
+        });
+      } else {
+        religionPanel.classList.add("is-visible");
+      }
+    }
+
+    function closeQuestionBankSection(restoreFocus = true) {
+      resetQuestionBankButton();
+      resetCuratorButton();
+      if (questionBankPanel.hidden) return;
+      questionBankPanel.classList.remove("is-visible");
+      questionBankPanel.setAttribute("aria-hidden", "true");
+      questionBankPanel.hidden = true;
+      renderHistoriographySlide();
+      historiographyPanel.hidden = false;
+      historiographyPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Historiography · Ten perspectives & review";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (historiographyPanel.hidden) return;
+          historiographyPanel.classList.add("is-visible");
+          historiographySlideWrap.querySelector("h2").focus();
+        });
+      } else {
+        historiographyPanel.classList.add("is-visible");
+      }
+    }
+
+    function closeContactSection(restoreFocus = true) {
+      resetCuratorButton();
+      if (contactPanel.hidden) return;
+      contactPanel.classList.remove("is-visible");
+      contactPanel.setAttribute("aria-hidden", "true");
+      contactPanel.hidden = true;
+      renderQuestionBankSlide();
+      questionBankPanel.hidden = false;
+      questionBankPanel.setAttribute("aria-hidden", "false");
+      archiveTitle.textContent = "Question Bank · Test your archive knowledge";
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => {
+          if (questionBankPanel.hidden) return;
+          questionBankPanel.classList.add("is-visible");
+          questionBankSlideWrap.querySelector("h2").focus();
+        });
+      } else {
+        questionBankPanel.classList.add("is-visible");
+      }
+    }
+
+    function enterArchive() {
+      if (archive.classList.contains("is-visible")) return;
+      window.clearTimeout(archiveTimer);
+      landing.classList.add("is-opening");
+      openButton.disabled = true;
+      archiveTimer = window.setTimeout(() => {
+        landing.hidden = true;
+        archive.setAttribute("aria-hidden", "false");
+        archive.classList.add("is-visible");
+        renderSlide();
+        exitButton.focus();
+      }, 500);
+    }
+
+    function leaveArchive() {
+      closeContactSection(false);
+      closeQuestionBankSection(false);
+      closeHistoriographySection(false);
+      closeReligionSection(false);
+      closePropagandaSection(false);
+      closeReformSection(false);
+      closeCampaignSection(false);
+      closeBattleSection(false);
+      closeEconomySection(false);
+      archive.classList.remove("is-visible");
+      archive.setAttribute("aria-hidden", "true");
+      landing.hidden = false;
+      landing.classList.remove("is-opening");
+      openButton.disabled = false;
+      activeSlide = 0;
+      window.setTimeout(() => openButton.focus(), 50);
+    }
+
+    function moveSlide(direction) {
+      const next = activeSlide + direction;
+      if (next < 0 || next >= slides.length) return;
+      activeSlide = next;
+      renderSlide();
+    }
+
+    openButton.addEventListener("click", enterArchive);
+    exitButton.addEventListener("click", leaveArchive);
+    previousButton.addEventListener("click", () => moveSlide(-1));
+    nextButton.addEventListener("click", () => moveSlide(1));
+    previousEconomyButton.addEventListener("click", () => moveEconomySlide(-1));
+    nextEconomyButton.addEventListener("click", () => moveEconomySlide(1));
+    backToJewelsButton.addEventListener("click", () => closeEconomySection());
+    previousBattleButton.addEventListener("click", () => moveBattleSlide(-1));
+    nextBattleButton.addEventListener("click", () => moveBattleSlide(1));
+    backToGlobeButton.addEventListener("click", () => closeBattleSection());
+    previousCampaignButton.addEventListener("click", () => moveCampaignSlide(-1));
+    nextCampaignButton.addEventListener("click", () => moveCampaignSlide(1));
+    backToCannonButton.addEventListener("click", () => closeCampaignSection());
+    previousReformButton.addEventListener("click", () => moveReformSlide(-1));
+    nextReformButton.addEventListener("click", () => moveReformSlide(1));
+    backToScalesButton.addEventListener("click", () => closeReformSection());
+    previousPropagandaButton.addEventListener("click", () => movePropagandaSlide(-1));
+    nextPropagandaButton.addEventListener("click", () => movePropagandaSlide(1));
+    backToPosterButton.addEventListener("click", () => closePropagandaSection());
+    previousReligionButton.addEventListener("click", () => moveReligionSlide(-1));
+    nextReligionButton.addEventListener("click", () => moveReligionSlide(1));
+    backToCrossButton.addEventListener("click", () => closeReligionSection());
+    previousHistoriographyButton.addEventListener("click", () => moveHistoriographySlide(-1));
+    nextHistoriographyButton.addEventListener("click", () => moveHistoriographySlide(1));
+    backToBookshelfButton.addEventListener("click", () => closeHistoriographySection());
+    previousQuestionButton.addEventListener("click", () => moveQuestion(-1));
+    nextQuestionButton.addEventListener("click", () => moveQuestion(1));
+    backToHistoriographyButton.addEventListener("click", () => closeQuestionBankSection());
+    backToQuestionBankButton.addEventListener("click", () => closeContactSection());
+
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(contactForm);
+      const senderEmail = String(formData.get("senderEmail")).trim();
+      const subject = String(formData.get("subject")).trim();
+      const message = String(formData.get("message")).trim();
+      const body = `From: ${senderEmail}\n\n${message}`;
+      window.location.href = `mailto:harmannkhanuja@icloud.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    slideWrap.addEventListener("click", (event) => {
+      const treasureButton = event.target.closest("#investigate-treasure");
+      if (!treasureButton || treasureButton.disabled) return;
+      treasureButton.disabled = true;
+      treasureButton.classList.add("is-splitting");
+      economyTimer = window.setTimeout(openEconomySection, 720);
+    });
+
+    economySlideWrap.addEventListener("click", (event) => {
+      const globeButton = event.target.closest("#discover-rivalries");
+      if (!globeButton || globeButton.disabled) return;
+      globeButton.disabled = true;
+      globeButton.classList.add("is-opening");
+      battleTimer = window.setTimeout(openBattleSection, 900);
+    });
+
+    battleSlideWrap.addEventListener("click", (event) => {
+      const cannonButton = event.target.closest("#light-cannon");
+      if (!cannonButton || cannonButton.disabled) return;
+      const cannonballOrigin = cannonButton.querySelector(".cannonball-origin").getBoundingClientRect();
+      cannonShotOverlay.style.setProperty("--cannon-origin-x", `${cannonballOrigin.left + cannonballOrigin.width / 2}px`);
+      cannonShotOverlay.style.setProperty("--cannon-origin-y", `${cannonballOrigin.top + cannonballOrigin.height / 2}px`);
+      cannonButton.disabled = true;
+      cannonButton.classList.add("is-igniting");
+      cannonShotOverlay.hidden = false;
+      cannonShotOverlay.classList.add("is-firing");
+      campaignTimer = window.setTimeout(openCampaignSection, 850);
+      cannonResetTimer = window.setTimeout(resetCannonShot, 1250);
+    });
+
+    campaignSlideWrap.addEventListener("click", (event) => {
+      const scaleButton = event.target.closest("#check-france-balance");
+      if (!scaleButton || scaleButton.disabled) return;
+      scaleButton.disabled = true;
+      scaleButton.classList.add("is-weighing");
+      reformTimer = window.setTimeout(openReformSection, 850);
+    });
+
+    reformSlideWrap.addEventListener("click", (event) => {
+      const posterButton = event.target.closest("#reveal-propaganda");
+      if (!posterButton || posterButton.disabled) return;
+      posterButton.disabled = true;
+      posterButton.classList.add("is-revealing");
+      posterButton.setAttribute("aria-expanded", "true");
+      posterButton.setAttribute("aria-label", "Join Napoleon's Grande Armée. Open the propaganda slides.");
+      posterButton.querySelector(".poster-reveal").setAttribute("aria-hidden", "false");
+      propagandaTimer = window.setTimeout(openPropagandaSection, 1100);
+    });
+
+    propagandaSlideWrap.addEventListener("click", (event) => {
+      const crossButton = event.target.closest("#open-religion");
+      if (!crossButton || crossButton.disabled) return;
+      crossButton.disabled = true;
+      crossButton.classList.add("is-ascending");
+      crossButton.setAttribute("aria-expanded", "true");
+      const animationDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1100;
+      religionTimer = window.setTimeout(openReligionSection, animationDelay);
+    });
+
+    religionSlideWrap.addEventListener("click", (event) => {
+      const bookshelfButton = event.target.closest("#open-historiography");
+      if (!bookshelfButton || bookshelfButton.disabled) return;
+      bookshelfButton.disabled = true;
+      bookshelfButton.classList.add("is-spilling");
+      bookshelfButton.setAttribute("aria-expanded", "true");
+      const animationDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1100;
+      historiographyTimer = window.setTimeout(openHistoriographySection, animationDelay);
+    });
+
+    historiographySlideWrap.addEventListener("click", (event) => {
+      const questionButton = event.target.closest("#open-question-bank");
+      if (!questionButton || questionButton.disabled) return;
+      questionButton.disabled = true;
+      questionButton.classList.add("is-checking");
+      const animationDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 80 : 1600;
+      questionBankTimer = window.setTimeout(openQuestionBankSection, animationDelay);
+    });
+
+    questionBankSlideWrap.addEventListener("click", (event) => {
+      const curatorButton = event.target.closest("#open-contact-form");
+      if (curatorButton) {
+        if (curatorButton.disabled) return;
+        curatorButton.disabled = true;
+        curatorButton.classList.add("is-opening-contact");
+        const animationDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 80 : 1300;
+        contactTimer = window.setTimeout(openContactSection, animationDelay);
+        return;
+      }
+      const answerButton = event.target.closest("[data-answer-index]");
+      if (!answerButton) return;
+      selectQuestionAnswer(Number(answerButton.dataset.answerIndex));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!archive.classList.contains("is-visible")) return;
+      if (!contactPanel.hidden) {
+        if (event.key === "Escape") closeContactSection();
+        return;
+      }
+      if (!questionBankPanel.hidden) {
+        if (event.key === "ArrowRight") moveQuestion(1);
+        if (event.key === "ArrowLeft") moveQuestion(-1);
+        if (event.key === "Escape") closeQuestionBankSection();
+        return;
+      }
+      if (!historiographyPanel.hidden) {
+        if (event.key === "ArrowRight") moveHistoriographySlide(1);
+        if (event.key === "ArrowLeft") moveHistoriographySlide(-1);
+        if (event.key === "Escape") closeHistoriographySection();
+        return;
+      }
+      if (!religionPanel.hidden) {
+        if (event.key === "ArrowRight") moveReligionSlide(1);
+        if (event.key === "ArrowLeft") moveReligionSlide(-1);
+        if (event.key === "Escape") closeReligionSection();
+        return;
+      }
+      if (!propagandaPanel.hidden) {
+        if (event.key === "ArrowRight") movePropagandaSlide(1);
+        if (event.key === "ArrowLeft") movePropagandaSlide(-1);
+        if (event.key === "Escape") closePropagandaSection();
+        return;
+      }
+      if (!reformPanel.hidden) {
+        if (event.key === "ArrowRight") moveReformSlide(1);
+        if (event.key === "ArrowLeft") moveReformSlide(-1);
+        if (event.key === "Escape") closeReformSection();
+        return;
+      }
+      if (!campaignPanel.hidden) {
+        if (event.key === "ArrowRight") moveCampaignSlide(1);
+        if (event.key === "ArrowLeft") moveCampaignSlide(-1);
+        if (event.key === "Escape") closeCampaignSection();
+        return;
+      }
+      if (!battlePanel.hidden) {
+        if (event.key === "ArrowRight") moveBattleSlide(1);
+        if (event.key === "ArrowLeft") moveBattleSlide(-1);
+        if (event.key === "Escape") closeBattleSection();
+        return;
+      }
+      if (!economyPanel.hidden) {
+        if (event.key === "ArrowRight") moveEconomySlide(1);
+        if (event.key === "ArrowLeft") moveEconomySlide(-1);
+        if (event.key === "Escape") closeEconomySection();
+        return;
+      }
+      if (event.key === "ArrowRight") moveSlide(1);
+      if (event.key === "ArrowLeft") moveSlide(-1);
+      if (event.key === "Escape") leaveArchive();
+    });
+  </script>
+</body>
+</html>

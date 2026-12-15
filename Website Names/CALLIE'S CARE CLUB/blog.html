@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f8">
+  <meta name="description" content="Callie's Beauty Blog: thoughtful beauty edits, well-loved products, and easy hair and makeup ideas.">
+  <title>Callie's Beauty Blog — Casa De Callie</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #32252a;
+      --muted: #817178;
+      --rose-dark: #a95269;
+      --blush: #f7e5e8;
+      --paper: #fffafa;
+      --line: #efdee1;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); }
+    a { color: inherit; text-decoration: none; }
+    .announcement { padding: 9px 20px; background: #f2dce1; color: #65464f; text-align: center; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .site-header { position: sticky; z-index: 2; top: 0; background: rgba(255,250,250,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .header-inner { max-width: 1280px; min-height: 78px; margin: auto; padding: 0 42px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .wordmark { display: inline-flex; flex-direction: column; align-items: center; font: 600 24px/.98 var(--serif); letter-spacing: -.055em; }
+    .wordmark small { margin-top: 6px; font: 600 8px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
+    .back-link { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .back-link:hover { color: var(--rose-dark); }
+    .secrets-banner {
+      position: relative;
+      min-height: 320px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 72px 24px;
+      background:
+        radial-gradient(ellipse at 50% 130%, rgba(255,255,255,.62), transparent 55%),
+        linear-gradient(135deg, #f8dce5 0%, #f5cbd8 48%, #f8e1e8 100%);
+      color: #704653;
+      text-align: center;
+    }
+    .secrets-content { position: relative; z-index: 1; width: min(760px, 100%); }
+    .secrets-banner h1 {
+      margin: 0 auto;
+      color: #704653;
+      font: 400 clamp(38px, 6.4vw, 76px)/1.12 "Parisienne", var(--serif);
+      letter-spacing: 0;
+      text-shadow: 0 2px 0 rgba(255,255,255,.55), 0 8px 26px rgba(143,76,99,.1);
+    }
+    .brand-line { display: block; white-space: nowrap; }
+    .heart-sketch {
+      position: absolute;
+      width: 43px;
+      height: 43px;
+      overflow: visible;
+      fill: none;
+      stroke: rgba(112,70,83,.75);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+    .heart-sketch path { vector-effect: non-scaling-stroke; }
+    .heart-one { top: 17%; left: 12%; transform: rotate(-13deg); }
+    .heart-two { top: 19%; right: 12%; width: 34px; height: 34px; transform: rotate(12deg); }
+    .heart-three { bottom: 14%; left: 22%; width: 30px; height: 30px; transform: rotate(9deg); }
+    .heart-four { right: 21%; bottom: 13%; width: 42px; height: 42px; transform: rotate(-10deg); }
+    .story-page { max-width: 820px; margin: auto; padding: 76px 42px 100px; }
+    .story-copy { padding: clamp(26px, 5vw, 54px); border: 1px solid #f0dce2; background: #fffdfd; box-shadow: 0 18px 55px rgba(131,76,94,.07); }
+    .story-kicker { margin: 0 0 12px; color: var(--rose-dark); font-size: 10px; font-weight: 700; letter-spacing: .19em; text-align: center; text-transform: uppercase; }
+    .story-copy h2 { margin: 0 0 26px; font: 500 clamp(31px, 4vw, 43px)/1.15 var(--serif); text-align: center; }
+    .story-copy p { margin: 0 0 18px; color: #716168; font-size: 14px; line-height: 1.9; }
+    .story-copy .congrats { margin-bottom: 26px; color: var(--rose-dark); font: italic 21px/1.5 var(--serif); text-align: center; }
+    .story-copy blockquote { margin: 30px 0; padding: 4px 0 4px 22px; border-left: 2px solid #dfaaba; color: var(--rose-dark); font: italic 23px/1.5 var(--serif); }
+    .story-copy .signoff { margin: 30px 0 0; color: var(--rose-dark); font: italic 22px var(--serif); text-align: right; }
+    footer { padding: 22px; border-top: 1px solid var(--line); color: #9a8b90; text-align: center; font-size: 10px; }
+    @media (max-width: 760px) {
+      .header-inner { padding: 0 22px; }
+      .secrets-banner { min-height: 280px; padding: 56px 18px; }
+      .secrets-content { width: calc(100% - 84px); }
+      .secrets-banner h1 { font-size: clamp(38px, 9vw, 58px); }
+      .heart-one { top: 9%; left: 5%; width: 32px; height: 32px; }
+      .heart-two { top: 10%; right: 5%; width: 28px; height: 28px; }
+      .heart-three { bottom: 8%; left: 8%; width: 25px; height: 25px; }
+      .heart-four { right: 8%; bottom: 8%; width: 31px; height: 31px; }
+      .story-page { padding: 48px 22px 68px; }
+    }
+    @media (max-width: 520px) {
+      .announcement { font-size: 8px; }
+      .header-inner { min-height: 70px; padding: 0 16px; }
+      .wordmark { font-size: 20px; }
+      .wordmark small { font-size: 7px; }
+      .back-link { font-size: 8px; }
+      .story-copy { padding: 26px 21px; }
+      .story-copy p { font-size: 13px; }
+      .story-copy blockquote { margin: 24px 0; padding-left: 16px; font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="announcement">A little love for your routine — free shipping on orders $60+</div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./index.html">Casa De Callie<small>Beauty, made personal</small></a>
+      <a class="back-link" href="./index.html">← Back to the storefront</a>
+    </div>
+  </header>
+  <main>
+    <section class="secrets-banner" aria-labelledby="blog-title">
+      <svg class="heart-sketch heart-one" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C18 36 7 28 6 18 5 10 14 6 20 12l4 5 4-5c6-6 15-2 14 6-1 10-12 18-18 23Z"/></svg>
+      <svg class="heart-sketch heart-two" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C17 35 8 28 7 19 6 11 15 7 21 13l3 4 4-4c6-6 14-2 13 6-1 9-10 16-17 22Z"/></svg>
+      <svg class="heart-sketch heart-three" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C18 36 7 28 6 18 5 10 14 6 20 12l4 5 4-5c6-6 15-2 14 6-1 10-12 18-18 23Z"/></svg>
+      <svg class="heart-sketch heart-four" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C17 35 8 28 7 19 6 11 15 7 21 13l3 4 4-4c6-6 14-2 13 6-1 9-10 16-17 22Z"/></svg>
+      <div class="secrets-content">
+        <h1 id="blog-title">Welcome to the secrets of <span class="brand-line">Casa De Callie</span></h1>
+      </div>
+    </section>
+    <section class="story-page" aria-label="The story behind Casa De Callie">
+      <article class="story-copy">
+        <p class="story-kicker">A little note from Callie</p>
+        <h2>Why I created this little beauty paradise</h2>
+        <p class="congrats">Congrats, you found this hidden page! ♡</p>
+        <p>If you made it here, consider this your invitation to come on in, get comfy, and stay awhile. Casa De Callie was created for all the makeup-lovers, hair-care people, beauty explorers, and anyone who has ever turned getting ready into a little moment of joy.</p>
+        <p>I wanted this corner of the internet to feel like a straight one-way ticket to a paradise of beauty: somewhere warm, welcoming, and full of inspiration. A place to discover lovely little things, play with a new look, find a hair ritual that feels like you, and remember that beauty is meant to be enjoyed—not perfected.</p>
+        <blockquote>Beauty isn’t about becoming somebody else. It’s a chance to have fun being more of yourself.</blockquote>
+        <p>That feeling is what inspired Casa De Callie. I imagined a shop filled with thoughtful hair and makeup favorites, alongside honest notes and recommendations that make exploring beauty feel a little less overwhelming. Whether you love a soft everyday glow, a bold lip, a fresh blowout, or trying something just because it makes you smile, there should be room for you here.</p>
+        <p>So take your time wandering. Save an idea, try a new color, share a favorite with a friend, or simply enjoy a quiet scroll through the beauty garden. I hope every visit leaves you feeling inspired, welcomed, and a little more like yourself.</p>
+        <p>Thank you for finding this secret page—and for being part of the Casa De Callie story. The prettiest part of this little paradise is that it’s for you, exactly as you are.</p>
+        <p class="signoff">With love, Callie ♡</p>
+      </article>
+    </section>
+  </main>
+  <footer>© 2026 Casa De Callie. Made with love, always.</footer>
+</body>
+</html>
